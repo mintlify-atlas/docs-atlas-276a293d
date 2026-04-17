@@ -1,0 +1,201 @@
+---
+title: "InputOTP — one-time password code entry"
+description: "A secure OTP code input for Expo apps with individual slot boxes, digit masking, separators, error states, and a ref API for programmatic focus management."
+---
+
+`InputOTP` renders a row of individual digit boxes backed by a single hidden `TextInput`. It restricts entry to numeric characters, tracks an animated cursor, and fires `onComplete` when all slots are filled — making it ideal for SMS verification, PIN entry, and two-factor authentication screens.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add input-otp
+    ```
+  </Step>
+  <Step title="File copied">
+    The CLI copies `components/ui/input-otp.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { InputOTP, InputOTPWithSeparator } from '@/components/ui/input-otp';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { InputOTP } from '@/components/ui/input-otp';
+
+export default function Example() {
+  const [code, setCode] = useState('');
+
+  return (
+    <InputOTP
+      length={6}
+      value={code}
+      onChangeText={setCode}
+      onComplete={(value) => console.log('Complete:', value)}
+    />
+  );
+}
+```
+
+## Different lengths
+
+<Tabs>
+  <Tab title="4 digits">
+    ```tsx
+    <InputOTP length={4} value={pin} onChangeText={setPin} />
+    ```
+  </Tab>
+  <Tab title="6 digits">
+    ```tsx
+    <InputOTP length={6} value={code} onChangeText={setCode} />
+    ```
+  </Tab>
+</Tabs>
+
+## With separator
+
+```tsx
+import { InputOTPWithSeparator } from '@/components/ui/input-otp';
+
+<InputOTPWithSeparator
+  length={6}
+  value={code}
+  onChangeText={setCode}
+/>
+```
+
+Or pass a custom separator element:
+
+```tsx
+import { Text } from '@/components/ui/text';
+
+<InputOTP
+  length={6}
+  value={code}
+  onChangeText={setCode}
+  separator={<Text>—</Text>}
+/>
+```
+
+## Masked input
+
+Displays bullet characters instead of digits — useful for PIN entry.
+
+```tsx
+<InputOTP
+  length={4}
+  masked
+  value={pin}
+  onChangeText={setPin}
+/>
+```
+
+## Error state
+
+```tsx
+<InputOTP
+  length={6}
+  value={code}
+  onChangeText={setCode}
+  error="Invalid code. Please try again."
+/>
+```
+
+## Disabled state
+
+```tsx
+<InputOTP length={6} value={code} onChangeText={setCode} disabled />
+```
+
+## No cursor
+
+```tsx
+<InputOTP length={6} value={code} onChangeText={setCode} showCursor={false} />
+```
+
+## Programmatic control
+
+Use a ref to focus, blur, or clear the input imperatively.
+
+```tsx
+import { useRef } from 'react';
+import { InputOTP, InputOTPRef } from '@/components/ui/input-otp';
+
+const otpRef = useRef<InputOTPRef>(null);
+
+<InputOTP ref={otpRef} length={6} value={code} onChangeText={setCode} />
+
+// Later:
+otpRef.current?.focus();
+otpRef.current?.clear();
+```
+
+## Props
+
+<ParamField path="length" type="number">
+  Number of OTP digit slots. Defaults to `6`.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Controlled OTP string value (numeric characters only).
+</ParamField>
+
+<ParamField path="onChangeText" type="(value: string) => void">
+  Callback fired on every keystroke with the current numeric string.
+</ParamField>
+
+<ParamField path="onComplete" type="(value: string) => void">
+  Callback fired once all `length` slots are filled.
+</ParamField>
+
+<ParamField path="error" type="string">
+  Error message displayed below the slots. Also changes slot borders to the danger colour.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Disables the hidden input and reduces slot opacity. Defaults to `false`.
+</ParamField>
+
+<ParamField path="masked" type="boolean">
+  Replaces entered digits with `•` characters. Defaults to `false`.
+</ParamField>
+
+<ParamField path="separator" type="React.ReactNode">
+  Custom element rendered between each slot pair.
+</ParamField>
+
+<ParamField path="showCursor" type="boolean">
+  Shows an animated cursor bar in the active slot. Defaults to `true`.
+</ParamField>
+
+<ParamField path="containerStyle" type="ViewStyle">
+  Style applied to the outer container view.
+</ParamField>
+
+<ParamField path="slotStyle" type="ViewStyle">
+  Style applied to each individual digit slot.
+</ParamField>
+
+<ParamField path="errorStyle" type="TextStyle">
+  Style applied to the error message text.
+</ParamField>
+
+### InputOTPRef methods
+
+| Method | Description |
+|---|---|
+| `focus()` | Focuses the hidden text input |
+| `blur()` | Blurs the hidden text input |
+| `clear()` | Clears the current value |
+| `getValue()` | Returns the current OTP string |
+
+<Note>
+  `InputOTP` only accepts numeric characters. Non-numeric input is silently stripped.
+</Note>

@@ -1,0 +1,217 @@
+---
+title: "DatePicker — native calendar date selection"
+description: "A bottom-sheet calendar for Expo apps supporting date, time, datetime, and date-range modes with month/year navigation and min/max date constraints."
+---
+
+`DatePicker` renders a trigger row that opens a `BottomSheet` with a fully custom calendar. It supports four modes — `date`, `time`, `datetime`, and `range` — and adapts its icon and sheet title accordingly. Month and year can be changed directly via inline dropdown pickers. Date constraints, time formats, and all three visual variants (`filled`, `outline`, `group`) are configurable.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add date-picker
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/date-picker.tsx` into your project. It also adds the `bottom-sheet`, `button`, `scroll-view`, `text`, and `view` registry components.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { DatePicker } from '@/components/ui/date-picker';
+import type { DateRange } from '@/components/ui/date-picker';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { DatePicker } from '@/components/ui/date-picker';
+
+export default function Example() {
+  const [date, setDate] = useState<Date | undefined>();
+
+  return (
+    <DatePicker
+      mode="date"
+      value={date}
+      onChange={setDate}
+      placeholder="Select a date"
+    />
+  );
+}
+```
+
+## Time picker
+
+```tsx
+const [time, setTime] = useState<Date | undefined>();
+
+<DatePicker
+  mode="time"
+  value={time}
+  onChange={setTime}
+  placeholder="Select time"
+/>
+```
+
+## Date and time
+
+```tsx
+const [datetime, setDatetime] = useState<Date | undefined>();
+
+<DatePicker
+  mode="datetime"
+  value={datetime}
+  onChange={setDatetime}
+/>
+```
+
+## Date range
+
+```tsx
+import type { DateRange } from '@/components/ui/date-picker';
+
+const [range, setRange] = useState<DateRange | undefined>();
+
+<DatePicker
+  mode="range"
+  value={range}
+  onChange={setRange}
+  placeholder="Select date range"
+/>
+```
+
+## With constraints
+
+```tsx
+<DatePicker
+  mode="date"
+  value={date}
+  onChange={setDate}
+  minimumDate={new Date()}
+  maximumDate={new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)}
+/>
+```
+
+## 12-hour time format
+
+```tsx
+<DatePicker
+  mode="time"
+  value={time}
+  onChange={setTime}
+  timeFormat="12"
+/>
+```
+
+## Variants
+
+```tsx
+<DatePicker mode="date" value={date} onChange={setDate} variant="filled" />
+<DatePicker mode="date" value={date} onChange={setDate} variant="outline" />
+```
+
+## With label
+
+```tsx
+<DatePicker
+  mode="date"
+  value={date}
+  onChange={setDate}
+  label="Date of birth"
+/>
+```
+
+## Error state
+
+```tsx
+<DatePicker
+  mode="date"
+  value={date}
+  onChange={setDate}
+  error="Date is required"
+/>
+```
+
+## Disabled state
+
+```tsx
+<DatePicker mode="date" value={date} onChange={setDate} disabled />
+```
+
+## Props
+
+<ParamField path="mode" type="'date' | 'time' | 'datetime' | 'range'">
+  Picker mode. Determines the calendar UI and the type of `value`/`onChange`. Defaults to `'date'`.
+</ParamField>
+
+<ParamField path="value" type="Date | DateRange | undefined">
+  Controlled date value. Use `Date` for `date`, `time`, and `datetime` modes; use `DateRange` for `range` mode.
+</ParamField>
+
+<ParamField path="onChange" type="(value: Date | DateRange | undefined) => void">
+  Callback fired when the user confirms a selection. The type matches the current `mode`.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Trigger text shown when no date is selected. Defaults to `'Select date'`.
+</ParamField>
+
+<ParamField path="label" type="string">
+  Inline label rendered to the left of the trigger value.
+</ParamField>
+
+<ParamField path="error" type="string">
+  Validation error message displayed below the trigger.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the bottom sheet from opening. Defaults to `false`.
+</ParamField>
+
+<ParamField path="minimumDate" type="Date">
+  Dates before this value are greyed out and unselectable.
+</ParamField>
+
+<ParamField path="maximumDate" type="Date">
+  Dates after this value are greyed out and unselectable.
+</ParamField>
+
+<ParamField path="timeFormat" type="'12' | '24'">
+  Hour format used in the time picker. Defaults to `'24'`.
+</ParamField>
+
+<ParamField path="variant" type="'filled' | 'outline' | 'group'">
+  Visual style of the trigger row. Defaults to `'filled'`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the trigger row.
+</ParamField>
+
+<ParamField path="labelStyle" type="TextStyle">
+  Additional styles applied to the label text.
+</ParamField>
+
+<ParamField path="errorStyle" type="TextStyle">
+  Additional styles applied to the error message.
+</ParamField>
+
+### DateRange
+
+```tsx
+interface DateRange {
+  startDate: Date | null;
+  endDate: Date | null;
+}
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Calendar and clock icons |

@@ -1,0 +1,196 @@
+---
+title: "Searchbar — search input with clear action"
+description: "A debounced search input with a built-in clear button, custom left and right icons, loading indicator, and a companion SearchBarWithSuggestions variant."
+---
+
+`SearchBar` is a theme-aware text input styled for search. It debounces the `onSearch` callback by default (300 ms), shows an activity indicator while `loading` is `true`, and renders a tappable clear button when the input contains text. `SearchBarWithSuggestions` extends it with a dropdown suggestion list.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add searchbar
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/searchbar.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { SearchBar, SearchBarWithSuggestions } from '@/components/ui/searchbar';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { SearchBar } from '@/components/ui/searchbar';
+
+export default function Example() {
+  const [query, setQuery] = useState('');
+
+  return (
+    <SearchBar
+      value={query}
+      onChangeText={setQuery}
+      onSearch={(q) => console.log('Search:', q)}
+      placeholder="Search products..."
+    />
+  );
+}
+```
+
+## Loading state
+
+```tsx
+<SearchBar
+  value={query}
+  onChangeText={setQuery}
+  loading={isLoading}
+  placeholder="Search..."
+/>
+```
+
+## Custom icons
+
+```tsx
+import { Filter, Mic } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+
+<SearchBar
+  value={query}
+  onChangeText={setQuery}
+  leftIcon={<Icon name={Filter} size={16} />}
+  rightIcon={<Icon name={Mic} size={16} />}
+/>
+```
+
+## Without clear button
+
+```tsx
+<SearchBar
+  value={query}
+  onChangeText={setQuery}
+  showClearButton={false}
+/>
+```
+
+## Instant search (no debounce)
+
+```tsx
+<SearchBar
+  value={query}
+  onChangeText={setQuery}
+  onSearch={performSearch}
+  debounceMs={0}
+/>
+```
+
+## With suggestions dropdown
+
+```tsx
+import { SearchBarWithSuggestions } from '@/components/ui/searchbar';
+
+const suggestions = ['React Native', 'Expo', 'TypeScript', 'BNA UI'];
+
+<SearchBarWithSuggestions
+  value={query}
+  onChangeText={setQuery}
+  suggestions={suggestions}
+  onSuggestionPress={(s) => setQuery(s)}
+  maxSuggestions={5}
+/>
+```
+
+## Custom styled
+
+```tsx
+<SearchBar
+  value={query}
+  onChangeText={setQuery}
+  containerStyle={{ borderRadius: 24, paddingHorizontal: 20 }}
+  inputStyle={{ fontSize: 16 }}
+/>
+```
+
+## Props
+
+### SearchBar
+
+<ParamField path="value" type="string">
+  Controlled input value.
+</ParamField>
+
+<ParamField path="onChangeText" type="(text: string) => void">
+  Callback fired on every keystroke.
+</ParamField>
+
+<ParamField path="onSearch" type="(query: string) => void">
+  Debounced search callback. Called after `debounceMs` milliseconds of inactivity.
+</ParamField>
+
+<ParamField path="onClear" type="() => void">
+  Callback fired when the clear button is tapped.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text. Defaults to `'Search...'`.
+</ParamField>
+
+<ParamField path="loading" type="boolean">
+  Shows an `ActivityIndicator` in place of the clear button. Defaults to `false`.
+</ParamField>
+
+<ParamField path="showClearButton" type="boolean">
+  Shows the clear button when the input has text. Defaults to `true`.
+</ParamField>
+
+<ParamField path="leftIcon" type="React.ReactNode">
+  Custom element rendered to the left of the input. Defaults to a `Search` icon.
+</ParamField>
+
+<ParamField path="rightIcon" type="React.ReactNode">
+  Custom element rendered to the right of the input (hidden when clear button or loader is visible).
+</ParamField>
+
+<ParamField path="debounceMs" type="number">
+  Debounce delay in milliseconds for `onSearch`. Set to `0` for instant search. Defaults to `300`.
+</ParamField>
+
+<ParamField path="containerStyle" type="ViewStyle | ViewStyle[]">
+  Additional styles applied to the outer container.
+</ParamField>
+
+<ParamField path="inputStyle" type="TextStyle | TextStyle[]">
+  Additional styles applied to the `TextInput`.
+</ParamField>
+
+### SearchBarWithSuggestions
+
+Inherits all `SearchBar` props plus:
+
+<ParamField path="suggestions" type="string[]">
+  Array of suggestion strings. Filtered against the current input value. Defaults to `[]`.
+</ParamField>
+
+<ParamField path="onSuggestionPress" type="(suggestion: string) => void">
+  Callback fired when a suggestion is tapped.
+</ParamField>
+
+<ParamField path="maxSuggestions" type="number">
+  Maximum number of suggestions displayed. Defaults to `5`.
+</ParamField>
+
+<ParamField path="showSuggestions" type="boolean">
+  Enables the suggestions dropdown. Defaults to `true`.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Default search and clear icons |

@@ -1,0 +1,169 @@
+---
+title: "BarChart — horizontal bar data comparison"
+description: "Animated vertical bar chart for React Native with per-bar colours, rounded corners, value labels, and a grow-in animation powered by react-native-reanimated."
+---
+
+`BarChart` renders vertical bars from a flat array of `{ label, value }` objects. Bars animate upward from the x-axis on mount, and each bar can carry its own colour. For horizontal bars — useful when category names are long — use `ColumnChart` (installed with `npx bna-ui add column-chart`) instead.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add bar-chart
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `react-native-svg` and `react-native-reanimated`, then copies `components/charts/bar-chart.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { BarChart } from '@/components/charts/bar-chart';
+```
+
+## Data format
+
+Each entry requires a `label` string and a numeric `value`. Supply an optional `color` hex string to override the default primary theme colour for that bar.
+
+```tsx
+const data = [
+  { label: 'Mon', value: 42 },
+  { label: 'Tue', value: 78 },
+  { label: 'Wed', value: 55 },
+  { label: 'Thu', value: 91 },
+  { label: 'Fri', value: 63 },
+];
+```
+
+## Basic usage
+
+```tsx
+import { BarChart } from '@/components/charts/bar-chart';
+import { ChartContainer } from '@/components/charts/chart-container';
+
+const data = [
+  { label: 'Mon', value: 42 },
+  { label: 'Tue', value: 78 },
+  { label: 'Wed', value: 55 },
+  { label: 'Thu', value: 91 },
+  { label: 'Fri', value: 63 },
+];
+
+export default function Example() {
+  return (
+    <ChartContainer title="Daily active users" description="This week">
+      <BarChart data={data} />
+    </ChartContainer>
+  );
+}
+```
+
+## Per-bar colours
+
+Pass a `color` on each data item to colour bars individually. This is useful for categorical data where each bar represents a distinct entity.
+
+```tsx
+const data = [
+  { label: 'iOS',     value: 54, color: '#3B82F6' },
+  { label: 'Android', value: 38, color: '#10B981' },
+  { label: 'Web',     value: 22, color: '#F59E0B' },
+  { label: 'Other',   value: 8,  color: '#8B5CF6' },
+];
+
+<BarChart data={data} />
+```
+
+## Custom height and animation speed
+
+```tsx
+<BarChart
+  data={data}
+  config={{
+    height: 260,
+    animated: true,
+    duration: 600,
+  }}
+/>
+```
+
+## Without labels
+
+Strip labels to use the chart as a sparkline-style visual indicator.
+
+```tsx
+<BarChart
+  data={data}
+  config={{ showLabels: false }}
+/>
+```
+
+## BarChart vs ColumnChart
+
+<Tabs>
+  <Tab title="BarChart (vertical)">
+    ```tsx
+    // Vertical bars — the default orientation
+    // Best for: time series, ranked comparisons with short labels
+    import { BarChart } from '@/components/charts/bar-chart';
+
+    <BarChart data={data} />
+    ```
+  </Tab>
+  <Tab title="ColumnChart (horizontal)">
+    ```tsx
+    // Horizontal bars
+    // Best for: long category labels, ranked lists
+    import { ColumnChart } from '@/components/charts/column-chart';
+
+    <ColumnChart data={data} />
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  `ColumnChart` accepts the same `{ label, value, color }` data shape and `config` options as `BarChart`. Swap between them without changing your data.
+</Note>
+
+## Props
+
+<ParamField path="data" type="ChartDataPoint[]" required>
+  Array of bars to render. Each item must have a `label` string and a numeric `value`. An optional `color` hex string overrides the primary colour for that bar.
+</ParamField>
+
+<ParamField path="config" type="ChartConfig">
+  Configuration object. All fields are optional.
+</ParamField>
+
+<ParamField path="config.height" type="number">
+  Total height of the chart in pixels. Defaults to `200`.
+</ParamField>
+
+<ParamField path="config.padding" type="number">
+  Padding applied inside the SVG canvas. Defaults to `20`.
+</ParamField>
+
+<ParamField path="config.showLabels" type="boolean">
+  Show the category label below each bar and the value above it. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.animated" type="boolean">
+  Animate bars growing upward from the x-axis on mount. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.duration" type="number">
+  Duration of the grow-in animation in milliseconds. Defaults to `800`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container `View`.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `react-native-svg` | SVG rendering for bars, labels, and value text |
+| `react-native-reanimated` | UI-thread grow-in animation |

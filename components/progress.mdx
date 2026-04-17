@@ -1,0 +1,218 @@
+---
+title: "Progress — linear progress bar indicator"
+description: "A smooth animated progress bar built with react-native-reanimated and gesture-handler, supporting static display, animated updates, and interactive scrubbing."
+---
+
+The `Progress` component displays a horizontal bar that fills from left to right based on a `value` between 0 and 100. Transitions between values are animated with `withTiming` for a smooth feel. When `interactive` is enabled, users can tap or drag to seek to any point — making it suitable for media player controls or multi-step flows.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add progress
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Progress } from '@/components/ui/progress';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install react-native-reanimated react-native-gesture-handler
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add react-native-reanimated react-native-gesture-handler
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add react-native-reanimated react-native-gesture-handler
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add react-native-reanimated react-native-gesture-handler
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  `react-native-gesture-handler` requires its own setup. Follow the [official installation guide](https://docs.swmansion.com/react-native-gesture-handler/docs/fundamentals/installation) before using the interactive variant.
+</Note>
+
+## Usage
+
+```tsx
+import { Progress } from '@/components/ui/progress';
+
+export default function Example() {
+  return <Progress value={60} />;
+}
+```
+
+## Animated progress update
+
+The bar animates whenever `value` changes. Use state to drive progress from a task or upload:
+
+```tsx
+import { Progress } from '@/components/ui/progress';
+import { Text } from '@/components/ui/text';
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
+
+export default function AnimatedProgress() {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setValue((v) => {
+        if (v >= 100) {
+          clearInterval(interval);
+          return 100;
+        }
+        return v + 10;
+      });
+    }, 500);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <View style={{ gap: 8 }}>
+      <Text>{value}%</Text>
+      <Progress value={value} />
+    </View>
+  );
+}
+```
+
+## Bar heights
+
+Use the `height` prop to match the visual weight of surrounding elements:
+
+```tsx
+import { Progress } from '@/components/ui/progress';
+import { View } from 'react-native';
+
+export default function ProgressHeights() {
+  return (
+    <View style={{ gap: 16 }}>
+      <Progress value={75} height={4} />
+      <Progress value={75} height={8} />
+      <Progress value={75} height={16} />
+    </View>
+  );
+}
+```
+
+## With label
+
+Pair with a `Text` component to show the percentage alongside the bar:
+
+```tsx
+import { Progress } from '@/components/ui/progress';
+import { Text } from '@/components/ui/text';
+import { View } from 'react-native';
+
+export default function LabeledProgress() {
+  const value = 42;
+
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text>Uploading…</Text>
+        <Text>{value}%</Text>
+      </View>
+      <Progress value={value} />
+    </View>
+  );
+}
+```
+
+## Interactive (seekable)
+
+Enable `interactive` to allow the user to tap or drag on the bar. Useful for media players or step-based flows:
+
+```tsx
+import { Progress } from '@/components/ui/progress';
+import { Text } from '@/components/ui/text';
+import React, { useState } from 'react';
+import { View } from 'react-native';
+
+export default function InteractiveProgress() {
+  const [value, setValue] = useState(30);
+
+  return (
+    <View style={{ gap: 8 }}>
+      <Text>{Math.round(value)}%</Text>
+      <Progress
+        value={value}
+        interactive
+        onValueChange={setValue}
+        height={12}
+      />
+    </View>
+  );
+}
+```
+
+## Multi-step indicator
+
+Show overall progress through a wizard or onboarding flow:
+
+```tsx
+import { Progress } from '@/components/ui/progress';
+import { Text } from '@/components/ui/text';
+import { View } from 'react-native';
+
+const TOTAL_STEPS = 5;
+
+export default function StepProgress({ currentStep }: { currentStep: number }) {
+  const pct = (currentStep / TOTAL_STEPS) * 100;
+
+  return (
+    <View style={{ gap: 4 }}>
+      <Text>Step {currentStep} of {TOTAL_STEPS}</Text>
+      <Progress value={pct} />
+    </View>
+  );
+}
+```
+
+## Props
+
+<ParamField path="value" type="number" required>
+  Current progress value from `0` to `100`. Values outside this range are clamped automatically.
+</ParamField>
+
+<ParamField path="height" type="number">
+  Height of the progress track in dp. Defaults to the theme's `HEIGHT` constant.
+</ParamField>
+
+<ParamField path="interactive" type="boolean">
+  Enables tap and drag gestures for seeking. Requires `react-native-gesture-handler`. Defaults to `false`.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: number) => void">
+  Callback fired with the new value as the user seeks. Only called when `interactive` is `true`.
+</ParamField>
+
+<ParamField path="onSeekStart" type="() => void">
+  Called when the user begins a drag or tap gesture.
+</ParamField>
+
+<ParamField path="onSeekEnd" type="() => void">
+  Called when the user releases the gesture.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the track container.
+</ParamField>

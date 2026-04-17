@@ -1,0 +1,229 @@
+---
+title: "Combobox — searchable dropdown with filtering"
+description: "A composable searchable dropdown built from Combobox primitives, supporting single and multi-select, grouped options, empty state, and inline search filtering."
+---
+
+`Combobox` is a compound component that combines a styled trigger button with a floating dropdown list. Type into the search input to filter items in real time. The component is fully composable — assemble `ComboboxTrigger`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxItem`, `ComboboxGroup`, and `ComboboxEmpty` to build exactly the UI you need.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add combobox
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/combobox.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import {
+  Combobox,
+  ComboboxTrigger,
+  ComboboxValue,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxList,
+  ComboboxItem,
+  ComboboxGroup,
+  ComboboxEmpty,
+} from '@/components/ui/combobox';
+import type { OptionType } from '@/components/ui/combobox';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import {
+  Combobox, ComboboxTrigger, ComboboxValue,
+  ComboboxContent, ComboboxInput, ComboboxList,
+  ComboboxItem, ComboboxEmpty,
+} from '@/components/ui/combobox';
+
+const frameworks = [
+  { value: 'react-native', label: 'React Native' },
+  { value: 'expo', label: 'Expo' },
+  { value: 'flutter', label: 'Flutter' },
+];
+
+export default function Example() {
+  const [selected, setSelected] = useState(null);
+
+  return (
+    <Combobox value={selected} onValueChange={setSelected}>
+      <ComboboxTrigger>
+        <ComboboxValue placeholder="Select framework" />
+      </ComboboxTrigger>
+      <ComboboxContent>
+        <ComboboxInput placeholder="Search..." />
+        <ComboboxList>
+          {frameworks.map((item) => (
+            <ComboboxItem key={item.value} value={item.value}>
+              {item.label}
+            </ComboboxItem>
+          ))}
+          <ComboboxEmpty>No results found.</ComboboxEmpty>
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+## Grouped options
+
+```tsx
+<ComboboxContent>
+  <ComboboxInput placeholder="Search..." />
+  <ComboboxList>
+    <ComboboxGroup heading="Frontend">
+      <ComboboxItem value="react-native">React Native</ComboboxItem>
+      <ComboboxItem value="expo">Expo</ComboboxItem>
+    </ComboboxGroup>
+    <ComboboxGroup heading="Backend">
+      <ComboboxItem value="node">Node.js</ComboboxItem>
+      <ComboboxItem value="bun">Bun</ComboboxItem>
+    </ComboboxGroup>
+    <ComboboxEmpty>No results found.</ComboboxEmpty>
+  </ComboboxList>
+</ComboboxContent>
+```
+
+## Multiple selection
+
+```tsx
+const [values, setValues] = useState([]);
+
+<Combobox multiple values={values} onValuesChange={setValues}>
+  <ComboboxTrigger>
+    <ComboboxValue placeholder="Select skills" />
+  </ComboboxTrigger>
+  <ComboboxContent>
+    <ComboboxInput />
+    <ComboboxList>
+      {skills.map((s) => (
+        <ComboboxItem key={s.value} value={s.value}>{s.label}</ComboboxItem>
+      ))}
+      <ComboboxEmpty>No skills found.</ComboboxEmpty>
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+```
+
+## Disabled state
+
+```tsx
+<Combobox value={selected} onValueChange={setSelected} disabled>
+  <ComboboxTrigger>
+    <ComboboxValue placeholder="Unavailable" />
+  </ComboboxTrigger>
+</Combobox>
+```
+
+## Props
+
+### Combobox
+
+<ParamField path="value" type="OptionType | null">
+  Controlled selected option for single-select mode.
+</ParamField>
+
+<ParamField path="onValueChange" type="(option: OptionType | null) => void">
+  Callback fired when the selection changes in single-select mode.
+</ParamField>
+
+<ParamField path="multiple" type="boolean">
+  Enables multi-select mode. Defaults to `false`.
+</ParamField>
+
+<ParamField path="values" type="OptionType[]">
+  Controlled array of selected options for multi-select mode. Defaults to `[]`.
+</ParamField>
+
+<ParamField path="onValuesChange" type="(options: OptionType[]) => void">
+  Callback fired when the multi-select values change.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Disables the trigger and prevents the dropdown from opening. Defaults to `false`.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Must contain a `ComboboxTrigger` and, conditionally, a `ComboboxContent`.
+</ParamField>
+
+### ComboboxTrigger
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the trigger button.
+</ParamField>
+
+<ParamField path="error" type="boolean">
+  Changes the trigger border to the destructive colour. Defaults to `false`.
+</ParamField>
+
+### ComboboxValue
+
+<ParamField path="placeholder" type="string">
+  Text shown when no option is selected. Defaults to `'Select...'`.
+</ParamField>
+
+<ParamField path="style" type="TextStyle">
+  Additional styles applied to the value text.
+</ParamField>
+
+### ComboboxContent
+
+<ParamField path="maxHeight" type="number">
+  Maximum height of the dropdown in pixels. Defaults to `400`.
+</ParamField>
+
+### ComboboxInput
+
+<ParamField path="placeholder" type="string">
+  Placeholder for the search input. Defaults to `'Search...'`.
+</ParamField>
+
+<ParamField path="autoFocus" type="boolean">
+  Focuses the input when the dropdown opens. Defaults to `true`.
+</ParamField>
+
+### ComboboxItem
+
+<ParamField path="value" type="string" required>
+  Unique string identifier for the option.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents this item from being selected. Defaults to `false`.
+</ParamField>
+
+<ParamField path="searchValue" type="string">
+  Override the string used for search filtering. Defaults to the item's text content.
+</ParamField>
+
+### ComboboxGroup
+
+<ParamField path="heading" type="string">
+  Label displayed above the group. Hidden when empty after filtering.
+</ParamField>
+
+### OptionType
+
+```tsx
+interface OptionType {
+  value: string;
+  label: string;
+}
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Chevron icon on the trigger |

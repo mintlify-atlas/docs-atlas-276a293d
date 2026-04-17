@@ -1,0 +1,234 @@
+---
+title: "Picker — native dropdown selection list"
+description: "A modal-based dropdown picker with single and multiple selection, optional sections, search filtering, filled and outline variants, and form validation support."
+---
+
+`Picker` presents a scrollable list of options inside a bottom-sheet modal. It supports flat option arrays or grouped sections, multi-select mode with a "Done" button, optional search filtering, and inline labels with icons. The trigger row mirrors the `Input` component's visual language.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add picker
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/picker.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Picker } from '@/components/ui/picker';
+import type { PickerOption, PickerSection } from '@/components/ui/picker';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { Picker } from '@/components/ui/picker';
+
+const countries = [
+  { label: 'United States', value: 'us' },
+  { label: 'United Kingdom', value: 'uk' },
+  { label: 'Canada', value: 'ca' },
+];
+
+export default function Example() {
+  const [country, setCountry] = useState('');
+
+  return (
+    <Picker
+      options={countries}
+      value={country}
+      onValueChange={setCountry}
+      placeholder="Select a country"
+    />
+  );
+}
+```
+
+## Variants
+
+```tsx
+<Picker options={options} value={value} onValueChange={setValue} variant="filled" />
+<Picker options={options} value={value} onValueChange={setValue} variant="outline" />
+```
+
+## With sections
+
+Group options under labelled section headers.
+
+```tsx
+const sections = [
+  {
+    title: 'North America',
+    options: [
+      { label: 'United States', value: 'us' },
+      { label: 'Canada', value: 'ca' },
+    ],
+  },
+  {
+    title: 'Europe',
+    options: [
+      { label: 'France', value: 'fr' },
+      { label: 'Germany', value: 'de' },
+    ],
+  },
+];
+
+<Picker sections={sections} value={country} onValueChange={setCountry} />
+```
+
+## Multiple selection
+
+```tsx
+<Picker
+  options={tags}
+  multiple
+  values={selectedTags}
+  onValuesChange={setSelectedTags}
+  placeholder="Select tags"
+  modalTitle="Choose tags"
+/>
+```
+
+## Searchable
+
+```tsx
+<Picker
+  options={longList}
+  value={selected}
+  onValueChange={setSelected}
+  searchable
+  searchPlaceholder="Type to filter..."
+/>
+```
+
+## With label and icon
+
+```tsx
+import { Globe } from 'lucide-react-native';
+
+<Picker
+  options={countries}
+  value={country}
+  onValueChange={setCountry}
+  label="Country"
+  icon={Globe}
+/>
+```
+
+## Error state
+
+```tsx
+<Picker
+  options={options}
+  value={value}
+  onValueChange={setValue}
+  error="Please select an option"
+/>
+```
+
+## Disabled state
+
+```tsx
+<Picker options={options} value={value} onValueChange={setValue} disabled />
+```
+
+## Props
+
+<ParamField path="options" type="PickerOption[]">
+  Flat list of options. Use `sections` for grouped options. Defaults to `[]`.
+</ParamField>
+
+<ParamField path="sections" type="PickerSection[]">
+  Grouped list of options. Each section has an optional `title` and an `options` array.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Controlled selected value for single-select mode.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: string) => void">
+  Callback fired when the selection changes in single-select mode.
+</ParamField>
+
+<ParamField path="multiple" type="boolean">
+  Enables multi-select mode. Defaults to `false`.
+</ParamField>
+
+<ParamField path="values" type="string[]">
+  Controlled array of selected values for multi-select mode. Defaults to `[]`.
+</ParamField>
+
+<ParamField path="onValuesChange" type="(values: string[]) => void">
+  Callback fired when the selection changes in multi-select mode.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Trigger label shown when nothing is selected. Defaults to `'Select an option...'`.
+</ParamField>
+
+<ParamField path="variant" type="'filled' | 'outline' | 'group'">
+  Visual style of the trigger row. Defaults to `'filled'`.
+</ParamField>
+
+<ParamField path="label" type="string">
+  Inline label rendered to the left of the selected value.
+</ParamField>
+
+<ParamField path="icon" type="React.ComponentType<LucideProps>">
+  Lucide icon rendered inside the trigger.
+</ParamField>
+
+<ParamField path="error" type="string">
+  Validation error message shown below the trigger.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the modal from opening. Defaults to `false`.
+</ParamField>
+
+<ParamField path="searchable" type="boolean">
+  Adds a search input inside the modal. Defaults to `false`.
+</ParamField>
+
+<ParamField path="searchPlaceholder" type="string">
+  Placeholder text for the search input. Defaults to `'Search options...'`.
+</ParamField>
+
+<ParamField path="modalTitle" type="string">
+  Title displayed at the top of the modal sheet.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the trigger row.
+</ParamField>
+
+### PickerOption
+
+<ParamField path="label" type="string" required>
+  Display text for the option.
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  Unique string identifier.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Secondary text displayed below the label in the modal list.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents this option from being selected. Defaults to `false`.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Chevron icon and icon prop support |

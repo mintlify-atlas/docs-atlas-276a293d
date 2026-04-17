@@ -1,0 +1,162 @@
+---
+title: "AudioPlayer — playback controls for audio files"
+description: "A themed audio player component with waveform visualization, interactive progress bar, play/pause/restart controls, and live timestamps powered by expo-audio."
+---
+
+`AudioPlayer` wraps `expo-audio`'s `useAudioPlayer` hook with a complete playback UI. By default it renders an animated waveform (via `AudioWaveform`), a draggable progress bar, play/pause and restart controls, and a current-time/total-time display. Each element can be shown or hidden individually so you can compose exactly the layout your screen needs.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add audio-player
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { AudioPlayer } from '@/components/ui/audio-player';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { AudioPlayer } from '@/components/ui/audio-player';
+
+export default function Example() {
+  return (
+    <AudioPlayer source={{ uri: 'https://example.com/track.mp3' }} />
+  );
+}
+```
+
+## Local file
+
+```tsx
+<AudioPlayer source={require('@/assets/audio/voice-note.m4a')} />
+```
+
+## Autoplay
+
+```tsx
+<AudioPlayer
+  source={{ uri: 'https://example.com/track.mp3' }}
+  autoPlay
+/>
+```
+
+## Minimal player
+
+Hide the waveform to show only the progress bar and controls.
+
+```tsx
+<AudioPlayer
+  source={{ uri: 'https://example.com/track.mp3' }}
+  showWaveform={false}
+  showTimer={true}
+  showProgressBar={true}
+  showControls={true}
+/>
+```
+
+## Progress bar only
+
+```tsx
+<AudioPlayer
+  source={{ uri: 'https://example.com/track.mp3' }}
+  showWaveform={false}
+  showControls={true}
+  showProgressBar={true}
+  showTimer={true}
+/>
+```
+
+## Waveform only
+
+```tsx
+<AudioPlayer
+  source={{ uri: 'https://example.com/track.mp3' }}
+  showWaveform={true}
+  showProgressBar={false}
+  showControls={true}
+  showTimer={false}
+/>
+```
+
+## Tracking playback status
+
+Use `onPlaybackStatusUpdate` to drive external UI — such as a music player screen with album art — from the player's state.
+
+```tsx
+import { useState } from 'react';
+import { AudioPlayer } from '@/components/ui/audio-player';
+import { Text } from '@/components/ui/text';
+
+export default function MusicPlayer() {
+  const [progress, setProgress] = useState(0);
+
+  return (
+    <>
+      <Text>{Math.round(progress)}% played</Text>
+      <AudioPlayer
+        source={{ uri: 'https://example.com/track.mp3' }}
+        onPlaybackStatusUpdate={({ position, duration }) => {
+          if (duration > 0) setProgress((position / duration) * 100);
+        }}
+      />
+    </>
+  );
+}
+```
+
+## Props
+
+<ParamField path="source" type="AudioSource" required>
+  The audio source. Accepts `{ uri: string }` for remote files or a local `require()` asset reference. Passed directly to `expo-audio`'s `useAudioPlayer`.
+</ParamField>
+
+<ParamField path="autoPlay" type="boolean">
+  Begin playback as soon as the audio is loaded. Defaults to `false`.
+</ParamField>
+
+<ParamField path="showControls" type="boolean">
+  Render the play/pause, seek-back-5s, and restart buttons. Defaults to `true`.
+</ParamField>
+
+<ParamField path="showWaveform" type="boolean">
+  Render the animated `AudioWaveform` visualization above the progress bar. Defaults to `true`.
+</ParamField>
+
+<ParamField path="showProgressBar" type="boolean">
+  Render the interactive horizontal progress bar. Defaults to `true`.
+</ParamField>
+
+<ParamField path="showTimer" type="boolean">
+  Render the `current / total` time label below the controls. Defaults to `true`.
+</ParamField>
+
+<ParamField path="onPlaybackStatusUpdate" type="(status: { isLoaded: boolean; playing: boolean; duration: number; position: number }) => void">
+  Called approximately ten times per second with the current playback state. Use it to sync external UI to playback progress.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outermost container view.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-audio` | Audio playback engine and `useAudioPlayer` hook |
+| `lucide-react-native` | Play, pause, restart icons |
+
+## Registry dependencies
+
+| Component | Role |
+|---|---|
+| `audio-waveform` | Waveform bar visualization |
+| `progress` | Interactive seek bar |
+| `button` | Control buttons |
+| `text` | Timer display |

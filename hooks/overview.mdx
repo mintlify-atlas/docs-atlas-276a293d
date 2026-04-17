@@ -1,0 +1,261 @@
+---
+title: "BNA UI hooks for theming and layout"
+description: "Five utility hooks included with BNA UI: useColor, useColorScheme, useModeToggle, useKeyboardHeight, and useBottomTabOverflow for theming and layout."
+---
+
+BNA UI ships a set of utility hooks that its components depend on internally. You rarely need to wire these up yourself — they are automatically installed when you add any component that requires them. That said, you can also install them directly and use them in your own components to stay consistent with BNA UI's theming system.
+
+<Note>
+  After installation, hooks live in your project's `hooks/` directory alongside your other source files.
+</Note>
+
+## Installation
+
+Hooks are added automatically when you install a component that depends on them. You can also install any hook on its own.
+
+<Steps>
+  <Step title="Add a hook manually">
+    Run the `add` command and pass the hook name:
+
+    ```bash
+    npx bna-ui add useColor
+    ```
+
+    Replace `useColor` with any hook name listed on this page.
+  </Step>
+  <Step title="Use it in your component">
+    Import from the `hooks/` directory in your project:
+
+    ```tsx
+    import { useColor } from '@/hooks/useColor';
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Hooks
+
+<Tabs>
+  <Tab title="useColor">
+    Returns a single resolved color token from the active theme. Pass the name of a color token defined in `theme/colors.ts` and the hook returns the correct value for the current color scheme. You can also supply per-scheme overrides via the optional `props` argument.
+
+    **Dependencies:** `useColorScheme`, `theme/colors`
+
+    ### API
+
+    ```ts
+    function useColor(
+      colorName: keyof typeof Colors.light & keyof typeof Colors.dark,
+      props?: { light?: string; dark?: string }
+    ): string
+    ```
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `colorName` | `string` | A key that exists in both `Colors.light` and `Colors.dark`. |
+    | `props.light` | `string` | Override value used when the color scheme is `'light'`. |
+    | `props.dark` | `string` | Override value used when the color scheme is `'dark'`. |
+
+    **Returns:** A single color string resolved from the theme or from the `props` overrides.
+
+    ### Example
+
+    ```tsx
+    import { useColor } from '@/hooks/useColor';
+    import { StyleSheet, View, Text } from 'react-native';
+
+    export function Badge() {
+      const background = useColor('primary');
+      const text = useColor('primaryForeground');
+
+      // Per-component overrides when you need to diverge from the theme
+      const border = useColor('border', { dark: '#444' });
+
+      return (
+        <View style={[styles.badge, { backgroundColor: background, borderColor: border }]}>
+          <Text style={{ color: text }}>New</Text>
+        </View>
+      );
+    }
+
+    const styles = StyleSheet.create({
+      badge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 4,
+        borderWidth: 1,
+      },
+    });
+    ```
+  </Tab>
+
+  <Tab title="useColorScheme">
+    Returns the active color scheme (`'light'`, `'dark'`, or `null`). On native it re-exports React Native's built-in `useColorScheme`. On web it adds hydration-safe logic so the value is correct after the first client-side render, defaulting to `'light'` until hydration completes.
+
+    Two files are installed into your project:
+
+    - `hooks/useColorScheme.ts` — used on iOS and Android, delegates directly to `react-native`.
+    - `hooks/useColorScheme.web.ts` — used on web, waits for hydration before returning the real system value.
+
+    ### API
+
+    ```ts
+    function useColorScheme(): 'light' | 'dark' | null
+    ```
+
+    **Returns:** The current color scheme, or `null` if the system preference is not yet available.
+
+    ### Example
+
+    ```tsx
+    import { useColorScheme } from '@/hooks/useColorScheme';
+    import { Text } from 'react-native';
+
+    export function SchemeLabel() {
+      const scheme = useColorScheme();
+
+      return <Text>Current scheme: {scheme ?? 'unknown'}</Text>;
+    }
+    ```
+
+    <Note>
+      Metro and Next.js resolve `useColorScheme.web.ts` automatically when bundling for the web platform. No extra configuration is required.
+    </Note>
+  </Tab>
+
+  <Tab title="useModeToggle">
+    Provides programmatic control over the active color mode. Wraps React Native's `Appearance` API so you can switch between `'light'`, `'dark'`, and `'system'` at runtime without restarting the app.
+
+    **Dependencies:** `useColorScheme`
+
+    ### API
+
+    ```ts
+    function useModeToggle(): {
+      isDark: boolean;
+      mode: 'light' | 'dark' | 'system';
+      setMode: (mode: 'light' | 'dark' | 'system') => void;
+      currentMode: ColorSchemeName;
+      toggleMode: () => void;
+    }
+    ```
+
+    | Return value | Type | Description |
+    |--------------|------|-------------|
+    | `isDark` | `boolean` | `true` when the resolved scheme is `'dark'`. |
+    | `mode` | `'light' \| 'dark' \| 'system'` | The currently selected mode. Starts as `'system'`. |
+    | `setMode` | `(mode) => void` | Set a specific mode. Passing `'system'` resets to the OS default. |
+    | `currentMode` | `ColorSchemeName` | The actual resolved scheme from `useColorScheme`. |
+    | `toggleMode` | `() => void` | Cycles through `light → dark → system → light`. |
+
+    ### Example
+
+    ```tsx
+    import { useModeToggle } from '@/hooks/useModeToggle';
+    import { Pressable, Text } from 'react-native';
+
+    export function ThemeToggle() {
+      const { isDark, mode, toggleMode, setMode } = useModeToggle();
+
+      return (
+        <>
+          <Pressable onPress={toggleMode}>
+            <Text>{isDark ? 'Switch to light' : 'Switch to dark'}</Text>
+          </Pressable>
+
+          {/* Or jump directly to a specific mode */}
+          <Pressable onPress={() => setMode('system')}>
+            <Text>Use system default (currently: {mode})</Text>
+          </Pressable>
+        </>
+      );
+    }
+    ```
+  </Tab>
+
+  <Tab title="useKeyboardHeight">
+    Tracks keyboard visibility, height, and animation duration across iOS and Android. On iOS it listens to `keyboardWillShow` / `keyboardWillHide` for smooth pre-animation updates. On Android it uses `keyboardDidShow` / `keyboardDidHide`. The hook also responds to screen rotation so the reported height stays accurate when the device is in landscape mode.
+
+    ### API
+
+    ```ts
+    function useKeyboardHeight(): {
+      keyboardHeight: number;
+      isKeyboardVisible: boolean;
+      keyboardAnimationDuration: number;
+    }
+    ```
+
+    | Return value | Type | Description |
+    |--------------|------|-------------|
+    | `keyboardHeight` | `number` | Current keyboard height in logical pixels. `0` when hidden. |
+    | `isKeyboardVisible` | `boolean` | Whether the keyboard is currently open. |
+    | `keyboardAnimationDuration` | `number` | Duration (ms) of the keyboard show/hide animation. |
+
+    ### Example
+
+    ```tsx
+    import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
+    import { Animated, TextInput, View } from 'react-native';
+
+    export function ChatInput() {
+      const { keyboardHeight, isKeyboardVisible, keyboardAnimationDuration } =
+        useKeyboardHeight();
+
+      return (
+        <View
+          style={{
+            flex: 1,
+            // Push content above the keyboard
+            paddingBottom: isKeyboardVisible ? keyboardHeight : 0,
+          }}
+        >
+          <TextInput placeholder="Type a message…" />
+        </View>
+      );
+    }
+    ```
+
+    <Tip>
+      Pair `keyboardAnimationDuration` with `Animated.timing` or a layout animation so your UI slides up in sync with the keyboard.
+    </Tip>
+  </Tab>
+
+  <Tab title="useBottomTabOverflow">
+    Returns the height of the bottom tab bar on iOS so you can add the correct bottom inset to scrollable content. On Android it always returns `0` because the system handles the inset automatically.
+
+    **Dependencies:** `@react-navigation/bottom-tabs`
+
+    ### API
+
+    ```ts
+    function useBottomTabOverflow(): number
+    ```
+
+    **Returns:** The tab bar height in logical pixels on iOS; `0` on Android.
+
+    ### Example
+
+    ```tsx
+    import { useBottomTabOverflow } from '@/hooks/useBottomTabOverflow';
+    import { ScrollView } from 'react-native';
+
+    export function Feed() {
+      const bottomInset = useBottomTabOverflow();
+
+      return (
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: bottomInset }}
+        >
+          {/* list items */}
+        </ScrollView>
+      );
+    }
+    ```
+
+    <Warning>
+      This hook calls `useBottomTabBarHeight` from `@react-navigation/bottom-tabs` internally. It must be rendered inside a bottom tab navigator or it will throw. If you need to use it outside a tab navigator, guard the call or provide a fallback value.
+    </Warning>
+  </Tab>
+</Tabs>

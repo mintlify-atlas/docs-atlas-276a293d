@@ -1,0 +1,232 @@
+---
+title: "ScrollView with theme-aware background"
+description: "A transparent-background ScrollView primitive for BNA UI with ref forwarding, supporting vertical, horizontal, nested, and keyboard-avoiding scroll patterns."
+---
+
+`ScrollView` is BNA UI's drop-in replacement for React Native's `ScrollView`. It sets a transparent background by default so the parent theme background shows through without color conflicts, and it forwards refs so you can call scroll methods imperatively. Use it anywhere you need scrollable content — lists, forms, image galleries, or screens taller than the viewport.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    Run the following command in your project root:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add scroll-view
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add scroll-view
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add scroll-view
+    ```
+
+    ```bash bun
+    bunx bna-ui add scroll-view
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/scroll-view.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { ScrollView } from '@/components/ui/scroll-view';
+```
+
+## Usage
+
+```tsx
+import { ScrollView } from '@/components/ui/scroll-view';
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export default function FeedScreen() {
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      {Array.from({ length: 20 }, (_, i) => (
+        <View key={i} style={{ padding: 12, borderRadius: 8 }}>
+          <Text variant="subtitle">Item {i + 1}</Text>
+          <Text variant="caption">Scroll down to see more</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+```
+
+## Props
+
+`ScrollView` accepts all standard React Native `ScrollViewProps`. The transparent background is the only default override.
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Styles applied to the outer scroll container. The transparent background is prepended; your styles are merged after it.
+</ParamField>
+
+<ParamField path="contentContainerStyle" type="StyleProp<ViewStyle>">
+  Styles applied to the inner content container. Use this for padding, gap, and alignment.
+</ParamField>
+
+<ParamField path="horizontal" type="boolean" default="false">
+  When `true`, the view scrolls horizontally instead of vertically.
+</ParamField>
+
+<ParamField path="showsVerticalScrollIndicator" type="boolean" default="true">
+  Controls visibility of the vertical scroll bar.
+</ParamField>
+
+<ParamField path="showsHorizontalScrollIndicator" type="boolean" default="true">
+  Controls visibility of the horizontal scroll bar.
+</ParamField>
+
+<ParamField path="refreshControl" type="React.ReactElement">
+  A `RefreshControl` element for pull-to-refresh behavior.
+</ParamField>
+
+<ParamField path="keyboardShouldPersistTaps" type="'always' | 'never' | 'handled'" default="never">
+  Controls whether taps dismiss the keyboard while scrolling. Set to `'handled'` when the scroll view contains inputs.
+</ParamField>
+
+<ParamField path="ref" type="React.Ref<RNScrollView>">
+  Forwarded ref to the underlying `ScrollView` node. Use to call `.scrollTo()` or `.scrollToEnd()` imperatively.
+</ParamField>
+
+<Note>
+  All other `ScrollViewProps` — including `onScroll`, `pagingEnabled`, `scrollEventThrottle`, and `decelerationRate` — are forwarded directly to the underlying React Native `ScrollView`.
+</Note>
+
+## Examples
+
+### Vertical scrolling list
+
+```tsx
+import { ScrollView } from '@/components/ui/scroll-view';
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export function VerticalList({ items }: { items: string[] }) {
+  return (
+    <ScrollView contentContainerStyle={{ paddingVertical: 8 }}>
+      {items.map((item, index) => (
+        <View key={index} style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+          <Text>{item}</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+```
+
+### Horizontal card row
+
+```tsx
+import { ScrollView } from '@/components/ui/scroll-view';
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export function CardRow({ cards }: { cards: string[] }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+    >
+      {cards.map((title, index) => (
+        <View key={index} style={{ width: 140, padding: 16, borderRadius: 8 }}>
+          <Text variant="subtitle">{title}</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+```
+
+### Keyboard-avoiding form
+
+```tsx
+import { KeyboardAvoidingView, Platform } from 'react-native';
+import { ScrollView } from '@/components/ui/scroll-view';
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export function FormScreen() {
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 16, gap: 16 }}
+      >
+        <Text variant="heading">Sign up</Text>
+        {/* form fields */}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+```
+
+### Pull-to-refresh
+
+```tsx
+import { useState, useCallback } from 'react';
+import { RefreshControl } from 'react-native';
+import { ScrollView } from '@/components/ui/scroll-view';
+import { Text } from '@/components/ui/text';
+
+export function RefreshableList() {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 1500);
+  }, []);
+
+  return (
+    <ScrollView
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      contentContainerStyle={{ padding: 16 }}
+    >
+      <Text>Pull down to refresh</Text>
+    </ScrollView>
+  );
+}
+```
+
+### Imperative scroll via ref
+
+```tsx
+import { useRef } from 'react';
+import { ScrollView as RNScrollView } from 'react-native';
+import { ScrollView } from '@/components/ui/scroll-view';
+import { Text } from '@/components/ui/text';
+
+export function AutoScrollDemo() {
+  const ref = useRef<RNScrollView>(null);
+
+  return (
+    <>
+      <Text variant="link" onPress={() => ref.current?.scrollToEnd({ animated: true })}>
+        Scroll to bottom
+      </Text>
+      <ScrollView ref={ref} contentContainerStyle={{ padding: 16 }}>
+        {/* long content */}
+      </ScrollView>
+    </>
+  );
+}
+```
+
+## Dependencies
+
+`ScrollView` depends on BNA UI's `View` component, which is installed automatically as a `registryDependency`. There are no third-party package dependencies.

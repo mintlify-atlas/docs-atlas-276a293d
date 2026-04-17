@@ -1,0 +1,257 @@
+---
+title: "Tabs — segmented content navigation control"
+description: "An in-content tab system with animated swipe gestures, horizontal and vertical orientations, disabled states, and controlled or uncontrolled value management."
+---
+
+`Tabs` provides segmented content navigation within a screen rather than between screens. It renders a pill-style trigger bar and swaps content panels when the user taps a trigger or swipes horizontally. It supports both controlled and uncontrolled value management, a vertical orientation for sidebar-style layouts, individual disabled triggers, and an optional swipe gesture that transitions between tabs with a carousel effect.
+
+## Installation
+
+<Steps>
+  <Step title="Install peer dependencies">
+    `Tabs` requires `react-native-gesture-handler` and `react-native-reanimated` for swipe support.
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install react-native-gesture-handler react-native-reanimated
+    ```
+
+    ```bash yarn
+    yarn add react-native-gesture-handler react-native-reanimated
+    ```
+
+    ```bash pnpm
+    pnpm add react-native-gesture-handler react-native-reanimated
+    ```
+
+    ```bash bun
+    bun add react-native-gesture-handler react-native-reanimated
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Add the component">
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add tabs
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add tabs
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add tabs
+    ```
+
+    ```bash bun
+    bunx bna-ui add tabs
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/tabs.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@/components/ui/tabs';
+```
+
+## Usage
+
+```tsx
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@/components/ui/tabs';
+import { Text } from '@/components/ui/text';
+
+export default function Example() {
+  return (
+    <Tabs defaultValue="account">
+      <TabsList>
+        <TabsTrigger value="account">Account</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+        <TabsTrigger value="settings">Settings</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="account">
+        <Text>Manage your account details here.</Text>
+      </TabsContent>
+      <TabsContent value="password">
+        <Text>Change your password here.</Text>
+      </TabsContent>
+      <TabsContent value="settings">
+        <Text>Adjust your preferences here.</Text>
+      </TabsContent>
+    </Tabs>
+  );
+}
+```
+
+## Props
+
+### Tabs
+
+<ParamField path="defaultValue" type="string">
+  The tab value selected on first render in uncontrolled mode.
+</ParamField>
+
+<ParamField path="value" type="string">
+  The currently active tab in controlled mode. Provide `onValueChange` alongside this prop.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: string) => void">
+  Called whenever the active tab changes. Works in both controlled and uncontrolled modes.
+</ParamField>
+
+<ParamField path="orientation" type="'horizontal' | 'vertical'">
+  Layout direction of the tabs. `'horizontal'` (default) stacks the trigger bar above the content; `'vertical'` places the trigger bar to the left.
+</ParamField>
+
+<ParamField path="enableSwipe" type="boolean">
+  Enables a horizontal swipe gesture to change tabs. Defaults to `true`. Only applies when `orientation` is `'horizontal'`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles for the outer container.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Expects `TabsList` and one or more `TabsContent` components.
+</ParamField>
+
+### TabsTrigger
+
+<ParamField path="value" type="string" required>
+  Unique identifier for this tab. Must match the corresponding `TabsContent` value.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Label text or custom content for the trigger.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the trigger from being pressed and renders it at reduced opacity.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles for the trigger container.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyle">
+  Additional styles for the trigger label text.
+</ParamField>
+
+### TabsContent
+
+<ParamField path="value" type="string" required>
+  Identifies which tab this panel belongs to. Must match a `TabsTrigger` value.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content shown when this tab is active.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles for the content panel.
+</ParamField>
+
+## Examples
+
+### Controlled tabs
+
+```tsx
+import { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Text } from '@/components/ui/text';
+
+export default function ControlledTabs() {
+  const [tab, setTab] = useState('overview');
+
+  return (
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="details">Details</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">
+        <Text>Overview content.</Text>
+      </TabsContent>
+      <TabsContent value="details">
+        <Text>Detailed content.</Text>
+      </TabsContent>
+    </Tabs>
+  );
+}
+```
+
+### Vertical orientation
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Text } from '@/components/ui/text';
+
+export default function VerticalTabs() {
+  return (
+    <Tabs defaultValue="general" orientation="vertical">
+      <TabsList>
+        <TabsTrigger value="general">General</TabsTrigger>
+        <TabsTrigger value="security">Security</TabsTrigger>
+        <TabsTrigger value="billing">Billing</TabsTrigger>
+      </TabsList>
+      <TabsContent value="general">
+        <Text>General settings.</Text>
+      </TabsContent>
+      <TabsContent value="security">
+        <Text>Security settings.</Text>
+      </TabsContent>
+      <TabsContent value="billing">
+        <Text>Billing information.</Text>
+      </TabsContent>
+    </Tabs>
+  );
+}
+```
+
+### Tabs with a disabled trigger
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Text } from '@/components/ui/text';
+
+export default function DisabledTab() {
+  return (
+    <Tabs defaultValue="active">
+      <TabsList>
+        <TabsTrigger value="active">Active</TabsTrigger>
+        <TabsTrigger value="locked" disabled>
+          Locked
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="active">
+        <Text>This tab is accessible.</Text>
+      </TabsContent>
+      <TabsContent value="locked">
+        <Text>This content is locked.</Text>
+      </TabsContent>
+    </Tabs>
+  );
+}
+```
+
+## Dependencies
+
+`Tabs` depends on `react-native-gesture-handler` and `react-native-reanimated`. It also uses the BNA UI `Text` and `View` components and the `useColor` hook.

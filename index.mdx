@@ -1,97 +1,60 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "BNA UI — Expo React Native component library"
+description: "BNA UI gives you 50+ pre-built components, a CLI scaffolder, and a complete theming system for building Expo and React Native apps."
 ---
 
-## Setting up
+BNA UI is a complete toolkit for building beautiful Expo and React Native applications. Use the CLI to scaffold a new project in seconds, then add exactly the components you need — each one theme-aware, TypeScript-typed, and animation-ready out of the box.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Create your first BNA UI project and add components in under 5 minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Browse components" icon="puzzle-piece" href="/components/button">
+    50+ components for forms, layout, overlays, media, and charts
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="CLI reference" icon="terminal" href="/cli/init">
+    Full reference for `bna-ui init`, `add`, and `convex` commands
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Theming" icon="palette" href="/theming/overview">
+    Customize colors, typography, and dark mode for your brand
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What's included
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="50+ components" icon="layer-group">
+    Buttons, inputs, charts, camera, audio, and more — all in one library
+  </Card>
+  <Card title="Light & dark mode" icon="moon">
+    Automatic theme switching with a semantic color token system
+  </Card>
+  <Card title="TypeScript first" icon="code">
+    Full type safety and IntelliSense for every prop and hook
+  </Card>
+  <Card title="Animation ready" icon="wand-magic-sparkles">
+    Smooth interactions powered by React Native Reanimated
+  </Card>
+  <Card title="Cross-platform" icon="mobile">
+    iOS, Android, Web, and Expo Go — all supported
+  </Card>
+  <Card title="Convex backend" icon="database">
+    One command to scaffold a full-stack app with Convex
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Quick install
 
-## Need inspiration?
+```bash
+npx bna-ui init my-app
+cd my-app
+npx bna-ui add button card input
+```
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+Then import components from your local `components/ui/` directory:
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+```

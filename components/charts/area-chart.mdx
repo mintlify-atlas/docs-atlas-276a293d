@@ -1,0 +1,221 @@
+---
+title: "AreaChart — filled area under line graphs"
+description: "Animated area chart for React Native with gradient fill below the line, smooth bezier curves, y-axis labels, grid lines, and optional pan gesture interaction."
+---
+
+`AreaChart` is a `LineChart` with the gradient fill permanently enabled. It renders a smooth bezier curve with a gradient shading from the primary colour at the top to fully transparent at the baseline, making it easy to communicate volume or accumulation over time. All `LineChart` configuration options are available.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add area-chart
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `react-native-svg`, `react-native-reanimated`, and `react-native-gesture-handler`, then copies `components/charts/area-chart.tsx` and its dependency `components/charts/line-chart.tsx` into your project.
+  </Step>
+</Steps>
+
+<Note>
+  `AreaChart` depends on `LineChart`. Both files are copied into your project when you run the install command.
+</Note>
+
+## Import
+
+```tsx
+import { AreaChart } from '@/components/charts/area-chart';
+```
+
+## Data format
+
+`AreaChart` uses the same data shape as `LineChart`: an array of `{ x, y }` objects where `x` is a string or number axis label and `y` is a numeric value.
+
+```tsx
+const data = [
+  { x: 'Jan', y: 1200 },
+  { x: 'Feb', y: 1850 },
+  { x: 'Mar', y: 1400 },
+  { x: 'Apr', y: 2100 },
+  { x: 'May', y: 1780 },
+  { x: 'Jun', y: 2400 },
+];
+```
+
+## Basic usage
+
+```tsx
+import { AreaChart } from '@/components/charts/area-chart';
+import { ChartContainer } from '@/components/charts/chart-container';
+
+const data = [
+  { x: 'Jan', y: 1200 },
+  { x: 'Feb', y: 1850 },
+  { x: 'Mar', y: 1400 },
+  { x: 'Apr', y: 2100 },
+  { x: 'May', y: 1780 },
+  { x: 'Jun', y: 2400 },
+];
+
+export default function Example() {
+  return (
+    <ChartContainer title="Monthly revenue" description="Jan – Jun 2024">
+      <AreaChart data={data} />
+    </ChartContainer>
+  );
+}
+```
+
+## Custom height and animation
+
+```tsx
+<AreaChart
+  data={data}
+  config={{
+    height: 260,
+    animated: true,
+    duration: 1400,
+  }}
+/>
+```
+
+## Interactive tooltip
+
+Enable pan-gesture tracking so users can drag along the chart to inspect individual data points.
+
+```tsx
+<AreaChart
+  data={data}
+  config={{ interactive: true }}
+/>
+```
+
+## Without grid and labels
+
+Use a stripped-down configuration for compact dashboard cards or preview tiles.
+
+```tsx
+<AreaChart
+  data={data}
+  config={{
+    showGrid: false,
+    showLabels: false,
+    showYLabels: false,
+    height: 100,
+    padding: 8,
+  }}
+/>
+```
+
+## Large dataset
+
+`AreaChart` handles dense datasets well because the filled region makes overall trends visible even when individual data points are close together.
+
+```tsx
+const monthlyData = Array.from({ length: 52 }, (_, i) => ({
+  x: `W${i + 1}`,
+  y: Math.round(800 + Math.random() * 600),
+}));
+
+<AreaChart
+  data={monthlyData}
+  config={{
+    showLabels: false,
+    height: 180,
+  }}
+/>
+```
+
+## AreaChart vs LineChart
+
+<Tabs>
+  <Tab title="AreaChart">
+    ```tsx
+    import { AreaChart } from '@/components/charts/area-chart';
+
+    // Gradient fill always on — best for volume, accumulation, or single series
+    <AreaChart data={data} />
+    ```
+  </Tab>
+  <Tab title="LineChart with gradient">
+    ```tsx
+    import { LineChart } from '@/components/charts/line-chart';
+
+    // Equivalent output — use LineChart when you want to toggle gradient on/off
+    <LineChart data={data} config={{ gradient: true }} />
+    ```
+  </Tab>
+  <Tab title="LineChart without fill">
+    ```tsx
+    import { LineChart } from '@/components/charts/line-chart';
+
+    // No fill — cleaner when comparing multiple series on one canvas
+    <LineChart data={data} />
+    ```
+  </Tab>
+</Tabs>
+
+## Props
+
+`AreaChart` forwards all props to `LineChart` with `gradient: true` pre-applied. You can pass any `LineChart` config option.
+
+<ParamField path="data" type="ChartDataPoint[]" required>
+  Array of data points to plot. Each item must have an `x` key (string or number) and a numeric `y` key. An optional `label` string overrides the x-axis tick text.
+</ParamField>
+
+<ParamField path="config" type="ChartConfig">
+  Configuration object forwarded to `LineChart`. All fields are optional and have defaults.
+</ParamField>
+
+<ParamField path="config.height" type="number">
+  Total height of the chart in pixels. Defaults to `200`.
+</ParamField>
+
+<ParamField path="config.padding" type="number">
+  Uniform padding applied inside the SVG canvas. Defaults to `20`.
+</ParamField>
+
+<ParamField path="config.showGrid" type="boolean">
+  Render horizontal and vertical grid lines. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.showLabels" type="boolean">
+  Show x-axis tick labels below the chart. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.showYLabels" type="boolean">
+  Show formatted value labels on the y-axis. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.yLabelCount" type="number">
+  Number of evenly-spaced y-axis labels. Defaults to `5`.
+</ParamField>
+
+<ParamField path="config.yAxisWidth" type="number">
+  Reserved pixel width for y-axis labels. Defaults to `20`.
+</ParamField>
+
+<ParamField path="config.animated" type="boolean">
+  Animate the line and fill drawing on mount. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.duration" type="number">
+  Duration of the entry animation in milliseconds. Defaults to `1000`.
+</ParamField>
+
+<ParamField path="config.interactive" type="boolean">
+  Enable pan-gesture tracking to highlight nearby data points. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container `View`.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `react-native-svg` | SVG rendering for the line, filled area, grid, and labels |
+| `react-native-reanimated` | UI-thread animation for the draw-on effect |
+| `react-native-gesture-handler` | Pan gesture for interactive tooltip |

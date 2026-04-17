@@ -1,0 +1,204 @@
+---
+title: "Avatar — user profile image with fallback"
+description: "A circular container that displays a user's profile photo via expo-image, falling back to initials when the image is unavailable or fails to load."
+---
+
+The `Avatar` component is a composable primitive made up of three parts: `Avatar` (the outer container), `AvatarImage` (the photo), and `AvatarFallback` (the initials or placeholder shown when no photo is available). Because the image and fallback are siblings inside the container, you can layer them to achieve a seamless loading experience — the fallback is visible until the image loads successfully.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add avatar
+    ```
+  </Step>
+  <Step title="Import the components">
+    ```tsx
+    import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+The avatar component requires `expo-image` for optimized image loading.
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install expo-image
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add expo-image
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add expo-image
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add expo-image
+    ```
+  </Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+
+export default function Example() {
+  return (
+    <Avatar size={48}>
+      <AvatarImage source={{ uri: 'https://example.com/photo.jpg' }} />
+      <AvatarFallback>JD</AvatarFallback>
+    </Avatar>
+  );
+}
+```
+
+## Sizes
+
+Pass a numeric `size` (in dp) to the `Avatar` container. The image and fallback fill the container automatically.
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { View } from 'react-native';
+
+const SIZES = [24, 32, 40, 56, 72];
+
+export default function AvatarSizes() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      {SIZES.map((size) => (
+        <Avatar key={size} size={size}>
+          <AvatarImage source={{ uri: 'https://example.com/photo.jpg' }} />
+          <AvatarFallback>JD</AvatarFallback>
+        </Avatar>
+      ))}
+    </View>
+  );
+}
+```
+
+## Fallback only
+
+When no image source is provided, only `AvatarFallback` renders. This is useful for users without a profile photo:
+
+```tsx
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+
+export default function FallbackOnly() {
+  return (
+    <Avatar size={48}>
+      <AvatarFallback>AB</AvatarFallback>
+    </Avatar>
+  );
+}
+```
+
+## Avatar group
+
+Stack multiple avatars using negative margin to create an overlapping group:
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { View } from 'react-native';
+
+const users = [
+  { uri: 'https://example.com/user1.jpg', initials: 'AL' },
+  { uri: 'https://example.com/user2.jpg', initials: 'BK' },
+  { uri: 'https://example.com/user3.jpg', initials: 'CM' },
+];
+
+export default function AvatarGroup() {
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {users.map((user, i) => (
+        <Avatar key={i} size={40} style={{ marginLeft: i > 0 ? -12 : 0 }}>
+          <AvatarImage source={{ uri: user.uri }} />
+          <AvatarFallback>{user.initials}</AvatarFallback>
+        </Avatar>
+      ))}
+    </View>
+  );
+}
+```
+
+## With status indicator
+
+Compose `Avatar` with an `absolute`-positioned `View` to show an online/offline dot:
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { View } from 'react-native';
+
+export default function AvatarWithStatus() {
+  return (
+    <View style={{ position: 'relative', width: 48, height: 48 }}>
+      <Avatar size={48}>
+        <AvatarImage source={{ uri: 'https://example.com/photo.jpg' }} />
+        <AvatarFallback>JD</AvatarFallback>
+      </Avatar>
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          right: 0,
+          width: 12,
+          height: 12,
+          borderRadius: 6,
+          backgroundColor: '#30D158',
+          borderWidth: 2,
+          borderColor: '#fff',
+        }}
+      />
+    </View>
+  );
+}
+```
+
+## Props
+
+### Avatar
+
+<ParamField path="size" type="number">
+  Diameter of the avatar in dp. Defaults to `40`. Sets both `width` and `height`, and derives `borderRadius` automatically.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Should contain `AvatarImage` and/or `AvatarFallback`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the circular container.
+</ParamField>
+
+### AvatarImage
+
+<ParamField path="source" type="ImageSource" required>
+  The image source. Accepts any value accepted by `expo-image` — a URI string object, local `require()`, or asset reference.
+</ParamField>
+
+<ParamField path="style" type="ImageProps['style']">
+  Additional styles forwarded to the underlying `Image`.
+</ParamField>
+
+### AvatarFallback
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content shown when no image is present. Typically one or two initials.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the fallback container.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyle">
+  Additional styles applied to the fallback text.
+</ParamField>

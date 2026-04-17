@@ -1,0 +1,179 @@
+---
+title: "Text component with theme-aware typography"
+description: "A themed Text primitive that reads foreground and muted colors from the active theme. Supports body, title, subtitle, heading, caption, and link variants."
+---
+
+`Text` is BNA UI's core typography component. It wraps React Native's `Text` with automatic theme color binding — the foreground color updates when the user switches between light and dark mode without any extra configuration. It also provides a `variant` prop that maps to a predefined type scale (heading, title, subtitle, body, caption, link), keeping typography consistent across your app.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    Run the following command in your project root:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add text
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add text
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add text
+    ```
+
+    ```bash bun
+    bunx bna-ui add text
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/text.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Text } from '@/components/ui/text';
+```
+
+## Usage
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export function ArticleHeader() {
+  return (
+    <View style={{ gap: 4 }}>
+      <Text variant="heading">Getting started</Text>
+      <Text variant="subtitle">Everything you need to build your first app</Text>
+      <Text variant="caption">5 min read · Updated Apr 2026</Text>
+    </View>
+  );
+}
+```
+
+## Props
+
+<ParamField path="variant" type="'body' | 'title' | 'subtitle' | 'caption' | 'heading' | 'link'" default="body">
+  Controls font size, weight, and color. Defaults to `body` when omitted.
+</ParamField>
+
+<ParamField path="lightColor" type="string">
+  Overrides the text color in light mode. Accepts any valid CSS/React Native color string. When provided, `darkColor` should also be set.
+</ParamField>
+
+<ParamField path="darkColor" type="string">
+  Overrides the text color in dark mode. Accepts any valid CSS/React Native color string.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<TextStyle>">
+  Additional styles merged after the variant style. Use this to adjust `letterSpacing`, `textAlign`, or other per-instance properties.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  The text content to render.
+</ParamField>
+
+<ParamField path="ref" type="React.Ref<RNText>">
+  Forwarded ref to the underlying React Native `Text` node.
+</ParamField>
+
+<Note>
+  All other `TextProps` from React Native — such as `numberOfLines`, `onPress`, `selectable`, and `testID` — are forwarded to the underlying `RNText`.
+</Note>
+
+## Variants
+
+The type scale maps each variant to a fixed size and weight combination:
+
+| Variant    | Size              | Weight | Color        |
+|------------|-------------------|--------|--------------|
+| `heading`  | 28                | 800    | theme text   |
+| `title`    | 24                | 700    | theme text   |
+| `subtitle` | 19                | 600    | theme text   |
+| `body`     | `FONT_SIZE`       | 400    | theme text   |
+| `caption`  | `FONT_SIZE`       | 400    | theme muted  |
+| `link`     | `FONT_SIZE`       | 500    | theme text + underline |
+
+<Tip>
+  `FONT_SIZE` is defined in `theme/globals.ts` and defaults to `16`. Adjust it there to change the base size across all body, caption, and link text.
+</Tip>
+
+## Examples
+
+### Full typography hierarchy
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export function TypographyShowcase() {
+  return (
+    <View style={{ gap: 8, padding: 16 }}>
+      <Text variant="heading">Heading — 28 / 800</Text>
+      <Text variant="title">Title — 24 / 700</Text>
+      <Text variant="subtitle">Subtitle — 19 / 600</Text>
+      <Text variant="body">Body — base size / 400</Text>
+      <Text variant="caption">Caption — base size / 400 muted</Text>
+      <Text variant="link">Link — base size / 500 underlined</Text>
+    </View>
+  );
+}
+```
+
+### Custom per-mode colors
+
+```tsx
+import { Text } from '@/components/ui/text';
+
+export function HighlightedLabel() {
+  return (
+    <Text
+      variant="subtitle"
+      lightColor="#0057FF"
+      darkColor="#66AAFF"
+    >
+      Adaptive brand color
+    </Text>
+  );
+}
+```
+
+### Truncated body text
+
+```tsx
+import { Text } from '@/components/ui/text';
+
+export function Preview({ content }: { content: string }) {
+  return (
+    <Text variant="body" numberOfLines={3} ellipsizeMode="tail">
+      {content}
+    </Text>
+  );
+}
+```
+
+### Interactive link text
+
+```tsx
+import { Text } from '@/components/ui/text';
+import { Linking } from 'react-native';
+
+export function ExternalLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Text variant="link" onPress={() => Linking.openURL(href)}>
+      {label}
+    </Text>
+  );
+}
+```
+
+## Dependencies
+
+`Text` depends on the `useColor` hook (bundled with BNA UI) and `FONT_SIZE` from your project's `theme/globals.ts`. Both are installed automatically when you run `npx bna-ui add text`.

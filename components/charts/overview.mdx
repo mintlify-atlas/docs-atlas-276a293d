@@ -1,0 +1,130 @@
+---
+title: "Charts overview — 19 chart types for React Native"
+description: "BNA UI ships 19 chart components built for React Native and Expo: line, area, bar, pie, scatter, radar, heatmap, and more — all animated."
+---
+
+BNA UI provides 19 chart components built specifically for React Native and Expo. Every chart is powered by `react-native-svg` and `react-native-reanimated`, so animations run on the UI thread and work on both iOS and Android without a web view. Charts are installed individually — you only ship the ones you use.
+
+## Installation
+
+Each chart is added separately using the CLI.
+
+<Steps>
+  <Step title="Add a chart component">
+    ```bash
+    npx bna-ui add line-chart
+    ```
+  </Step>
+  <Step title="Add the container (optional but recommended)">
+    ```bash
+    npx bna-ui add chart-container
+    ```
+  </Step>
+  <Step title="Install peer dependencies">
+    The CLI installs `react-native-svg`, `react-native-reanimated`, and `react-native-gesture-handler` automatically.
+  </Step>
+</Steps>
+
+<Note>
+  All chart components require `react-native-svg`, `react-native-reanimated`, and `react-native-gesture-handler`. If you are using Expo, ensure these packages are listed in your `app.json` plugins as required by each library's setup guide.
+</Note>
+
+## ChartContainer
+
+`ChartContainer` is a layout wrapper that adds a card background, optional title, optional description, and consistent padding around any chart.
+
+```tsx
+import { ChartContainer } from '@/components/charts/chart-container';
+import { LineChart } from '@/components/charts/line-chart';
+
+export default function Example() {
+  const data = [
+    { x: 'Jan', y: 40 },
+    { x: 'Feb', y: 65 },
+    { x: 'Mar', y: 50 },
+  ];
+
+  return (
+    <ChartContainer title="Monthly revenue" description="January – March 2024">
+      <LineChart data={data} />
+    </ChartContainer>
+  );
+}
+```
+
+## Available charts
+
+### Line and area
+
+| Component | Description |
+|---|---|
+| `LineChart` | Time-series and trend lines with optional gradient fill and touch interaction |
+| `AreaChart` | Filled area under a line — a `LineChart` with `gradient: true` pre-applied |
+| `StackedAreaChart` | Multiple data series stacked to show part-to-whole trends over time |
+
+### Bar and column
+
+| Component | Description |
+|---|---|
+| `BarChart` | Vertical bars for categorical comparison with animated grow-in |
+| `ColumnChart` | Horizontal bars — useful when category labels are long |
+| `StackedBarChart` | Stacked vertical bars to compare both totals and composition |
+
+### Circular
+
+| Component | Description |
+|---|---|
+| `PieChart` | Circular slices showing proportional data with percentage labels |
+| `DoughnutChart` | Pie with a hollow centre — supports a centre label |
+
+### Scatter and bubble
+
+| Component | Description |
+|---|---|
+| `ScatterChart` | Individual data points plotted on x/y axes to reveal correlations |
+| `BubbleChart` | Scatter chart where a third dimension is encoded as point radius |
+
+### Radial
+
+| Component | Description |
+|---|---|
+| `RadarChart` | Multi-axis spider chart for comparing profiles across several dimensions |
+| `PolarAreaChart` | Radar variant where each segment has equal angle but varying radius |
+| `RadialBarChart` | Circular bar chart radiating outward from the centre |
+| `ProgressRingChart` | Single-series arc showing progress toward a goal |
+
+### Matrix and tree
+
+| Component | Description |
+|---|---|
+| `HeatmapChart` | Grid of colour-scaled cells for visualising matrix data |
+| `TreemapChart` | Nested rectangles sized by value to show hierarchical proportions |
+
+### Financial
+
+| Component | Description |
+|---|---|
+| `CandlestickChart` | OHLC candlestick chart for financial time-series data |
+
+### Layout
+
+| Component | Description |
+|---|---|
+| `ChartContainer` | Base wrapper providing card background, title, description, and padding |
+
+## Explore chart pages
+
+<Columns cols={2}>
+  <Card title="LineChart" icon="chart-line" href="/components/charts/line-chart">
+    Time series and trend visualisation
+  </Card>
+  <Card title="AreaChart" icon="chart-area" href="/components/charts/area-chart">
+    Filled area under line graphs
+  </Card>
+  <Card title="BarChart" icon="chart-bar" href="/components/charts/bar-chart">
+    Horizontal bar data comparison
+  </Card>
+  <Card title="PieChart" icon="chart-pie" href="/components/charts/pie-chart">
+    Proportional data in circular form
+  </Card>
+</Columns>

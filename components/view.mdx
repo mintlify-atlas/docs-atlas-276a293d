@@ -1,0 +1,143 @@
+---
+title: "View component for themed layouts in BNA UI"
+description: "A foundational layout primitive that wraps React Native's View with transparent background and ref forwarding, composing cleanly with BNA UI's theming system."
+---
+
+`View` is the base layout building block in BNA UI. It wraps React Native's `View` with a transparent background by default and supports ref forwarding, so you can use it anywhere you'd use a standard `View` without fighting theme background bleed. Swap it in for `RNView` and your layout slots into BNA UI's color system automatically.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    Run the following command in your project root:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add view
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add view
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add view
+    ```
+
+    ```bash bun
+    bunx bna-ui add view
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/view.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { View } from '@/components/ui/view';
+```
+
+## Usage
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+import { StyleSheet } from 'react-native';
+
+export default function ProfileScreen() {
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text variant="heading">Your Profile</Text>
+        <Text variant="caption">Manage your account settings</Text>
+      </View>
+      <View style={styles.body}>
+        <Text>Content goes here.</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  header:    { marginBottom: 24 },
+  body:      { flex: 1 },
+});
+```
+
+## Props
+
+`View` accepts all standard React Native `ViewProps`. The only addition is a forced transparent background that prevents theme colors from bleeding through nested views.
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Additional styles merged after the default transparent background. Follows standard React Native style composition.
+</ParamField>
+
+<ParamField path="ref" type="React.Ref<RNView>">
+  Forwarded ref to the underlying React Native `View` node.
+</ParamField>
+
+<Note>
+  All other `ViewProps` — such as `onLayout`, `accessible`, `pointerEvents`, and `testID` — are forwarded directly to the underlying `RNView`.
+</Note>
+
+## Examples
+
+### Basic screen layout
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export default function Screen() {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Text variant="title">Hello, BNA UI</Text>
+    </View>
+  );
+}
+```
+
+### Row layout
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+
+export function Row() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+      <Text variant="subtitle">Label</Text>
+      <Text variant="caption">Supporting detail</Text>
+    </View>
+  );
+}
+```
+
+### Using a ref
+
+```tsx
+import { useRef } from 'react';
+import { View } from '@/components/ui/view';
+import { View as RNView } from 'react-native';
+
+export function MeasuredBox() {
+  const ref = useRef<RNView>(null);
+
+  const measure = () => {
+    ref.current?.measure((x, y, width, height) => {
+      console.log({ x, y, width, height });
+    });
+  };
+
+  return <View ref={ref} style={{ width: 100, height: 100 }} />;
+}
+```
+
+## Dependencies
+
+`View` has no external dependencies beyond React Native itself. It is a zero-dependency primitive used by most other BNA UI components internally.

@@ -1,0 +1,301 @@
+---
+title: "Popover — contextual floating content panel"
+description: "An anchor-triggered floating panel that measures its trigger position and places itself on any side, with automatic boundary detection and alignment options."
+---
+
+`Popover` renders a floating panel positioned relative to a trigger element. It measures the trigger's screen coordinates at the moment of press, calculates the best placement, and respects screen boundaries by flipping sides when there is not enough room. The overlay closes on backdrop tap or when you pass `open={false}`. It ships with optional `PopoverHeader`, `PopoverBody`, and `PopoverFooter` sub-components for consistent internal layout.
+
+## Installation
+
+<Steps>
+  <Step title="Install peer dependencies">
+    `Popover` uses `react-native-reanimated` for its fade animation.
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install react-native-reanimated
+    ```
+
+    ```bash yarn
+    yarn add react-native-reanimated
+    ```
+
+    ```bash pnpm
+    pnpm add react-native-reanimated
+    ```
+
+    ```bash bun
+    bun add react-native-reanimated
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Add the component">
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add popover
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add popover
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add popover
+    ```
+
+    ```bash bun
+    bunx bna-ui add popover
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/popover.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverHeader,
+  PopoverBody,
+  PopoverFooter,
+  PopoverClose,
+} from '@/components/ui/popover';
+```
+
+## Usage
+
+```tsx
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverBody,
+} from '@/components/ui/popover';
+import { Text } from '@/components/ui/text';
+
+export default function Example() {
+  return (
+    <Popover>
+      <PopoverTrigger>More info</PopoverTrigger>
+      <PopoverContent>
+        <PopoverBody>
+          <Text>This is the popover content.</Text>
+        </PopoverBody>
+      </PopoverContent>
+    </Popover>
+  );
+}
+```
+
+## Props
+
+### Popover
+
+<ParamField path="children" type="React.ReactNode" required>
+  Expects `PopoverTrigger` and `PopoverContent` as children.
+</ParamField>
+
+<ParamField path="open" type="boolean">
+  External open state for controlled usage. Synced into internal state via `useEffect`.
+</ParamField>
+
+<ParamField path="onOpenChange" type="(open: boolean) => void">
+  Called whenever the open state changes, whether triggered by the user or programmatically.
+</ParamField>
+
+### PopoverContent
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content rendered inside the floating panel.
+</ParamField>
+
+<ParamField path="side" type="'top' | 'right' | 'bottom' | 'left'">
+  Preferred side relative to the trigger. Flips automatically when there is insufficient space. Defaults to `'bottom'`.
+</ParamField>
+
+<ParamField path="align" type="'start' | 'center' | 'end'">
+  How the panel aligns with the trigger on the cross axis. Defaults to `'center'`.
+</ParamField>
+
+<ParamField path="sideOffset" type="number">
+  Gap in logical pixels between the trigger edge and the panel. Defaults to `8`.
+</ParamField>
+
+<ParamField path="alignOffset" type="number">
+  Additional offset applied along the alignment axis. Defaults to `0`.
+</ParamField>
+
+<ParamField path="maxWidth" type="number">
+  Maximum width of the floating panel. Defaults to `300`.
+</ParamField>
+
+<ParamField path="maxHeight" type="number">
+  Maximum height of the floating panel. Defaults to `400`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles merged onto the panel container.
+</ParamField>
+
+### PopoverTrigger
+
+<ParamField path="children" type="React.ReactNode" required>
+  The element that opens the popover on press. Renders inside a `Button` by default.
+</ParamField>
+
+<ParamField path="asChild" type="boolean">
+  When `true`, clones the child element and injects `onPress` and `ref` directly.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles for the trigger container.
+</ParamField>
+
+### PopoverClose
+
+<ParamField path="children" type="React.ReactNode" required>
+  Element that closes the popover when pressed.
+</ParamField>
+
+<ParamField path="asChild" type="boolean">
+  When `true`, injects `onPress` into the child element instead of wrapping it.
+</ParamField>
+
+## Examples
+
+### Placement variants
+
+<Tabs>
+  <Tab title="Bottom (default)">
+    ```tsx
+    import { Popover, PopoverTrigger, PopoverContent, PopoverBody } from '@/components/ui/popover';
+    import { Text } from '@/components/ui/text';
+
+    export default function BottomPopover() {
+      return (
+        <Popover>
+          <PopoverTrigger>Open below</PopoverTrigger>
+          <PopoverContent side="bottom">
+            <PopoverBody>
+              <Text>Appears below the trigger.</Text>
+            </PopoverBody>
+          </PopoverContent>
+        </Popover>
+      );
+    }
+    ```
+  </Tab>
+  <Tab title="Top">
+    ```tsx
+    import { Popover, PopoverTrigger, PopoverContent, PopoverBody } from '@/components/ui/popover';
+    import { Text } from '@/components/ui/text';
+
+    export default function TopPopover() {
+      return (
+        <Popover>
+          <PopoverTrigger>Open above</PopoverTrigger>
+          <PopoverContent side="top">
+            <PopoverBody>
+              <Text>Appears above the trigger.</Text>
+            </PopoverBody>
+          </PopoverContent>
+        </Popover>
+      );
+    }
+    ```
+  </Tab>
+  <Tab title="Right">
+    ```tsx
+    import { Popover, PopoverTrigger, PopoverContent, PopoverBody } from '@/components/ui/popover';
+    import { Text } from '@/components/ui/text';
+
+    export default function RightPopover() {
+      return (
+        <Popover>
+          <PopoverTrigger>Open right</PopoverTrigger>
+          <PopoverContent side="right">
+            <PopoverBody>
+              <Text>Appears to the right.</Text>
+            </PopoverBody>
+          </PopoverContent>
+        </Popover>
+      );
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### With header and footer
+
+```tsx
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverHeader,
+  PopoverBody,
+  PopoverFooter,
+  PopoverClose,
+} from '@/components/ui/popover';
+import { Text } from '@/components/ui/text';
+
+export default function StructuredPopover() {
+  return (
+    <Popover>
+      <PopoverTrigger>Details</PopoverTrigger>
+      <PopoverContent>
+        <PopoverHeader>
+          <Text variant="subtitle">More information</Text>
+        </PopoverHeader>
+        <PopoverBody>
+          <Text>Additional context displayed in the body.</Text>
+        </PopoverBody>
+        <PopoverFooter>
+          <PopoverClose>
+            <Text>Dismiss</Text>
+          </PopoverClose>
+        </PopoverFooter>
+      </PopoverContent>
+    </Popover>
+  );
+}
+```
+
+### Controlled popover
+
+```tsx
+import { useState } from 'react';
+import { Popover, PopoverTrigger, PopoverContent, PopoverBody } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+
+export default function ControlledPopover() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onPress={() => setOpen(true)}>Open programmatically</Button>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger>Trigger</PopoverTrigger>
+        <PopoverContent>
+          <PopoverBody>
+            <Text>Controlled from external state.</Text>
+          </PopoverBody>
+        </PopoverContent>
+      </Popover>
+    </>
+  );
+}
+```
+
+## Dependencies
+
+`Popover` depends on `react-native-reanimated` and uses the BNA UI `Button` component and the `useColor` hook.

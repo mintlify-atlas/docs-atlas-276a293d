@@ -1,0 +1,200 @@
+---
+title: "Input — text field with theme-aware styling"
+description: "A styled TextInput wrapper with label, icon, error state, right-side components, filled and outline variants, and a grouped layout for form sections."
+---
+
+The `Input` component extends React Native's `TextInput` with consistent theme-aware styling. It supports inline labels, left icons, right-side custom components, error messages, a textarea mode for multi-line entry, and a `GroupedInput` layout for settings-style forms.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add input
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/input.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Input, GroupedInput, GroupedInputItem } from '@/components/ui/input';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+
+export default function Example() {
+  const [value, setValue] = useState('');
+
+  return (
+    <Input
+      label="Email"
+      placeholder="you@example.com"
+      value={value}
+      onChangeText={setValue}
+      keyboardType="email-address"
+    />
+  );
+}
+```
+
+## Variants
+
+```tsx
+<Input variant="filled" label="Filled" placeholder="Default style" />
+<Input variant="outline" label="Outline" placeholder="Border on focus" />
+```
+
+## With icon
+
+```tsx
+import { Mail } from 'lucide-react-native';
+
+<Input icon={Mail} label="Email" placeholder="you@example.com" />
+```
+
+## With right component
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+<Input
+  label="Promo code"
+  placeholder="SUMMER24"
+  rightComponent={<Button size="sm">Apply</Button>}
+/>
+```
+
+## Error state
+
+```tsx
+<Input
+  label="Password"
+  secureTextEntry
+  error="Password must be at least 8 characters"
+  value={value}
+  onChangeText={setValue}
+/>
+```
+
+## Textarea mode
+
+```tsx
+<Input
+  type="textarea"
+  label="Bio"
+  placeholder="Tell us about yourself..."
+  rows={5}
+/>
+```
+
+## Grouped layout
+
+```tsx
+<GroupedInput title="Account">
+  <GroupedInputItem label="First name" placeholder="Ahmed" />
+  <GroupedInputItem label="Last name" placeholder="BNA" />
+  <GroupedInputItem label="Email" placeholder="you@example.com" keyboardType="email-address" />
+</GroupedInput>
+```
+
+## Disabled state
+
+```tsx
+<Input label="Read only" value="Cannot be edited" disabled />
+```
+
+## Props
+
+### Input
+
+<ParamField path="label" type="string">
+  Text label displayed to the left of the input (or above in textarea mode).
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text shown when the input is empty.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Controlled input value.
+</ParamField>
+
+<ParamField path="onChangeText" type="(text: string) => void">
+  Callback fired whenever the text changes.
+</ParamField>
+
+<ParamField path="error" type="string">
+  Validation error message displayed below the input. Also changes the border and text colour to the danger colour.
+</ParamField>
+
+<ParamField path="icon" type="React.ComponentType<LucideProps>">
+  Lucide icon rendered to the left inside the input.
+</ParamField>
+
+<ParamField path="rightComponent" type="React.ReactNode | (() => React.ReactNode)">
+  Custom content rendered on the right side of the input — useful for action buttons or character counters.
+</ParamField>
+
+<ParamField path="variant" type="'filled' | 'outline'">
+  Visual style. `'filled'` uses the card background colour; `'outline'` shows only a border. Defaults to `'filled'`.
+</ParamField>
+
+<ParamField path="type" type="'input' | 'textarea'">
+  Switches between single-line and multi-line mode. Defaults to `'input'`.
+</ParamField>
+
+<ParamField path="rows" type="number">
+  Number of visible lines in textarea mode. Defaults to `4`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Reduces opacity and blocks editing. Defaults to `false`.
+</ParamField>
+
+<ParamField path="containerStyle" type="ViewStyle">
+  Style applied to the outer container.
+</ParamField>
+
+<ParamField path="inputStyle" type="TextStyle">
+  Style applied directly to the `TextInput`.
+</ParamField>
+
+<ParamField path="labelStyle" type="TextStyle">
+  Style applied to the label text.
+</ParamField>
+
+<ParamField path="errorStyle" type="TextStyle">
+  Style applied to the error message text.
+</ParamField>
+
+### GroupedInput
+
+<ParamField path="children" type="React.ReactNode" required>
+  One or more `GroupedInputItem` components.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Section heading displayed above the grouped container.
+</ParamField>
+
+<ParamField path="containerStyle" type="ViewStyle">
+  Style applied to the outer wrapper.
+</ParamField>
+
+<ParamField path="titleStyle" type="TextStyle">
+  Style applied to the section title.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Icon components |

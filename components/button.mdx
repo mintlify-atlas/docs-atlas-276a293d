@@ -1,0 +1,181 @@
+---
+title: "Button — variants, sizes, icons, and animations"
+description: "A versatile pressable component with seven visual variants, four sizes, icon support, loading states, and spring-based haptic animations for React Native."
+---
+
+The `Button` component is the primary interactive element in BNA UI. It wraps React Native's `Pressable` with a spring animation powered by `react-native-reanimated`, optional haptic feedback via `expo-haptics`, and a full set of visual variants to match any design context.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add button
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `expo-haptics`, `lucide-react-native`, and `react-native-reanimated` and copies `components/ui/button.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Button } from '@/components/ui/button';
+```
+
+## Basic usage
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export default function Example() {
+  return <Button onPress={() => console.log('pressed')}>Save changes</Button>;
+}
+```
+
+## Variants
+
+The `variant` prop controls the background and text colour of the button.
+
+<Tabs>
+  <Tab title="Default">
+    ```tsx
+    <Button variant="default">Default</Button>
+    ```
+  </Tab>
+  <Tab title="Destructive">
+    ```tsx
+    <Button variant="destructive">Delete</Button>
+    ```
+  </Tab>
+  <Tab title="Success">
+    ```tsx
+    <Button variant="success">Confirm</Button>
+    ```
+  </Tab>
+  <Tab title="Outline">
+    ```tsx
+    <Button variant="outline">Cancel</Button>
+    ```
+  </Tab>
+  <Tab title="Secondary">
+    ```tsx
+    <Button variant="secondary">Secondary</Button>
+    ```
+  </Tab>
+  <Tab title="Ghost">
+    ```tsx
+    <Button variant="ghost">Ghost</Button>
+    ```
+  </Tab>
+  <Tab title="Link">
+    ```tsx
+    <Button variant="link">Learn more</Button>
+    ```
+  </Tab>
+</Tabs>
+
+## Sizes
+
+```tsx
+<Button size="sm">Small</Button>
+<Button size="default">Default</Button>
+<Button size="lg">Large</Button>
+<Button size="icon" icon={PlusIcon} />
+```
+
+## With icon
+
+Pass any Lucide icon component to the `icon` prop. The icon size is automatically scaled to match the button size.
+
+```tsx
+import { Mail } from 'lucide-react-native';
+
+<Button icon={Mail}>Send email</Button>
+```
+
+## Loading state
+
+Set `loading` to `true` to replace the content with a spinner and prevent further presses.
+
+```tsx
+const [saving, setSaving] = useState(false);
+
+<Button loading={saving} onPress={() => setSaving(true)}>
+  Save
+</Button>
+```
+
+## Disabled state
+
+```tsx
+<Button disabled>Not available</Button>
+```
+
+## Animation and haptics
+
+By default, buttons animate with a spring scale effect on press and trigger a light haptic impact on iOS. Disable either independently.
+
+```tsx
+<Button animation={false}>No animation</Button>
+<Button haptic={false}>No haptics</Button>
+```
+
+## Props
+
+<ParamField path="variant" type="'default' | 'destructive' | 'success' | 'outline' | 'secondary' | 'ghost' | 'link'">
+  Visual style of the button. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="size" type="'default' | 'sm' | 'lg' | 'icon'">
+  Controls height and horizontal padding. Use `'icon'` for square icon-only buttons. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="onPress" type="() => void">
+  Callback fired when the button is pressed (ignored when `disabled` or `loading`).
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Button label text or custom content. When a string is passed it is wrapped in the themed `Text` component.
+</ParamField>
+
+<ParamField path="icon" type="React.ComponentType<LucideProps>">
+  A Lucide icon component rendered to the left of the label. Size is derived from `size`.
+</ParamField>
+
+<ParamField path="loading" type="boolean">
+  Replaces content with a spinner and disables interaction. Defaults to `false`.
+</ParamField>
+
+<ParamField path="loadingVariant" type="SpinnerVariant">
+  Variant passed to the internal `ButtonSpinner`. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Reduces opacity and blocks press events. Defaults to `false`.
+</ParamField>
+
+<ParamField path="animation" type="boolean">
+  Enables the spring scale animation on press. Defaults to `true`.
+</ParamField>
+
+<ParamField path="haptic" type="boolean">
+  Fires a light haptic impact on press (iOS only). Defaults to `true`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle | ViewStyle[]">
+  Additional styles applied to the button container.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyle">
+  Additional styles applied to the label text.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-haptics` | Light impact feedback on iOS |
+| `lucide-react-native` | Icon components |
+| `react-native-reanimated` | Spring scale animation |

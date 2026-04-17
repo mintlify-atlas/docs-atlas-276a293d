@@ -1,0 +1,145 @@
+---
+title: "Badge — status labels and count indicators"
+description: "A compact label component for status, categories, and counts in BNA UI. Supports five semantic variants that adapt to light and dark mode automatically."
+---
+
+Badges are small, pill-shaped containers used to surface metadata alongside other UI elements — things like status indicators, category tags, notification counts, or version labels. They adapt their color to the active theme automatically via the `useColor` hook, so they stay consistent across light and dark modes without extra configuration.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add badge
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Badge } from '@/components/ui/badge';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { Badge } from '@/components/ui/badge';
+
+export default function Example() {
+  return <Badge>New</Badge>;
+}
+```
+
+## Variants
+
+The `variant` prop controls the background and text colors. All variants follow the theme's semantic color tokens.
+
+<Tabs>
+  <Tab title="Default">
+    ```tsx
+    <Badge variant="default">Default</Badge>
+    ```
+  </Tab>
+  <Tab title="Secondary">
+    ```tsx
+    <Badge variant="secondary">Secondary</Badge>
+    ```
+  </Tab>
+  <Tab title="Destructive">
+    ```tsx
+    <Badge variant="destructive">Destructive</Badge>
+    ```
+  </Tab>
+  <Tab title="Outline">
+    ```tsx
+    <Badge variant="outline">Outline</Badge>
+    ```
+  </Tab>
+  <Tab title="Success">
+    ```tsx
+    <Badge variant="success">Success</Badge>
+    ```
+  </Tab>
+</Tabs>
+
+All variants together:
+
+```tsx
+import { Badge } from '@/components/ui/badge';
+import { View } from 'react-native';
+
+export default function BadgeVariants() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+      <Badge variant="default">Default</Badge>
+      <Badge variant="secondary">Secondary</Badge>
+      <Badge variant="destructive">Destructive</Badge>
+      <Badge variant="outline">Outline</Badge>
+      <Badge variant="success">Success</Badge>
+    </View>
+  );
+}
+```
+
+## With icons
+
+You can nest an `Icon` component inside a `Badge` to add a leading indicator:
+
+```tsx
+import { Badge } from '@/components/ui/badge';
+import { Icon } from '@/components/ui/icon';
+import { CheckCircle } from 'lucide-react-native';
+import { View } from 'react-native';
+
+export default function BadgeWithIcon() {
+  return (
+    <Badge variant="success">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Icon name={CheckCircle} size={12} color="#fff" />
+        Verified
+      </View>
+    </Badge>
+  );
+}
+```
+
+## As a notification counter
+
+Badges work well positioned absolutely over another element to show unread counts:
+
+```tsx
+import { Badge } from '@/components/ui/badge';
+import { View } from 'react-native';
+
+export default function NotificationBadge() {
+  return (
+    <View style={{ position: 'relative', width: 40, height: 40 }}>
+      {/* your icon or avatar here */}
+      <Badge
+        variant="destructive"
+        style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, paddingHorizontal: 4, paddingVertical: 2 }}
+      >
+        3
+      </Badge>
+    </View>
+  );
+}
+```
+
+## Props
+
+<ParamField path="variant" type="'default' | 'secondary' | 'destructive' | 'outline' | 'success'">
+  Controls the color scheme. Defaults to `'default'` (primary background with primary-foreground text).
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  The content rendered inside the badge. Typically a string but can include icons or other inline elements.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container `View`.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyle">
+  Additional styles applied to the inner `Text` element.
+</ParamField>

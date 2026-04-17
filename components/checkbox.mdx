@@ -1,0 +1,136 @@
+---
+title: "Checkbox — single selection with label support"
+description: "A touchable checkbox with checked and unchecked states, optional label, error message, custom label styling, and disabled support for React Native forms."
+---
+
+`Checkbox` renders a square toggle control styled with the theme's primary colour. It is a controlled component — your state drives the `checked` value and `onCheckedChange` updates it. An optional `label` is tappable alongside the box.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add checkbox
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/checkbox.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Checkbox } from '@/components/ui/checkbox';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
+
+export default function Example() {
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <Checkbox
+      checked={checked}
+      onCheckedChange={setChecked}
+      label="Accept terms and conditions"
+    />
+  );
+}
+```
+
+## Without label
+
+```tsx
+<Checkbox checked={checked} onCheckedChange={setChecked} />
+```
+
+## Error state
+
+```tsx
+<Checkbox
+  checked={checked}
+  onCheckedChange={setChecked}
+  label="I agree to the terms"
+  error="You must accept the terms to continue"
+/>
+```
+
+## Disabled state
+
+```tsx
+<Checkbox checked={true} onCheckedChange={() => {}} label="Required" disabled />
+```
+
+## Checkbox group
+
+Compose multiple checkboxes into a group using shared state.
+
+```tsx
+const options = ['Design', 'Development', 'Marketing'];
+const [selected, setSelected] = useState<string[]>([]);
+
+const toggle = (option: string) => {
+  setSelected((prev) =>
+    prev.includes(option)
+      ? prev.filter((o) => o !== option)
+      : [...prev, option]
+  );
+};
+
+{options.map((option) => (
+  <Checkbox
+    key={option}
+    checked={selected.includes(option)}
+    onCheckedChange={() => toggle(option)}
+    label={option}
+  />
+))}
+```
+
+## Custom label styling
+
+```tsx
+<Checkbox
+  checked={checked}
+  onCheckedChange={setChecked}
+  label="Bold option"
+  labelStyle={{ fontWeight: '700', fontSize: 16 }}
+/>
+```
+
+## Props
+
+<ParamField path="checked" type="boolean" required>
+  Whether the checkbox is in the checked state.
+</ParamField>
+
+<ParamField path="onCheckedChange" type="(checked: boolean) => void" required>
+  Callback fired when the user taps the checkbox. Receives the new boolean value.
+</ParamField>
+
+<ParamField path="label" type="string">
+  Text label rendered beside the checkbox. Tapping the label also toggles the state.
+</ParamField>
+
+<ParamField path="error" type="string">
+  Error message that changes the label colour to the danger colour.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Reduces opacity and prevents interaction. Defaults to `false`.
+</ParamField>
+
+<ParamField path="labelStyle" type="TextStyle">
+  Additional styles applied to the label text.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Check icon inside the box |

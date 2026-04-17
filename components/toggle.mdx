@@ -1,0 +1,204 @@
+---
+title: "Toggle — pressable on/off state button"
+description: "A two-state pressable button for BNA UI with default and outline variants, icon and text support, and a ToggleGroup for single or multi-select toolbar patterns."
+---
+
+`Toggle` is a binary press button that visually indicates its active state using the primary colour. Use it for formatting toolbars, view mode selectors, or any on/off interaction that does not require a full `Switch`. The `ToggleGroup` component composes multiple `Toggle` buttons into a segmented control with single or multi-select behaviour.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add toggle
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `lucide-react-native` and copies `components/ui/toggle.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Toggle, ToggleGroup, ToggleGroupSingle, ToggleGroupMultiple } from '@/components/ui/toggle';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { Toggle } from '@/components/ui/toggle';
+import { Bold } from 'lucide-react-native';
+
+export default function Example() {
+  const [bold, setBold] = useState(false);
+
+  return (
+    <Toggle pressed={bold} onPressedChange={setBold}>
+      <Bold size={16} />
+    </Toggle>
+  );
+}
+```
+
+## Variants
+
+```tsx
+<Toggle pressed={pressed} onPressedChange={setPressed} variant="default">
+  Default
+</Toggle>
+
+<Toggle pressed={pressed} onPressedChange={setPressed} variant="outline">
+  Outline
+</Toggle>
+```
+
+## Sizes
+
+```tsx
+<Toggle pressed={pressed} onPressedChange={setPressed} size="icon">
+  <Star size={16} />
+</Toggle>
+
+<Toggle pressed={pressed} onPressedChange={setPressed} size="default">
+  Bookmark
+</Toggle>
+```
+
+## Toggle group — single selection
+
+Only one item can be active at a time, like a tab bar.
+
+```tsx
+import { ToggleGroupSingle } from '@/components/ui/toggle';
+import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react-native';
+
+const items = [
+  { value: 'left',   label: 'Left',   icon: AlignLeft },
+  { value: 'center', label: 'Center', icon: AlignCenter },
+  { value: 'right',  label: 'Right',  icon: AlignRight },
+];
+
+const [align, setAlign] = useState('left');
+
+<ToggleGroupSingle items={items} value={align} onValueChange={setAlign} />
+```
+
+## Toggle group — multiple selection
+
+Multiple items can be active simultaneously.
+
+```tsx
+import { ToggleGroupMultiple } from '@/components/ui/toggle';
+import { Bold, Italic, Underline } from 'lucide-react-native';
+
+const items = [
+  { value: 'bold',      label: 'Bold',      icon: Bold },
+  { value: 'italic',    label: 'Italic',    icon: Italic },
+  { value: 'underline', label: 'Underline', icon: Underline },
+];
+
+const [formats, setFormats] = useState<string[]>([]);
+
+<ToggleGroupMultiple items={items} value={formats} onValueChange={setFormats} />
+```
+
+## Vertical group
+
+```tsx
+<ToggleGroupSingle
+  items={items}
+  value={selected}
+  onValueChange={setSelected}
+  orientation="vertical"
+/>
+```
+
+## Disabled state
+
+```tsx
+<Toggle pressed={false} onPressedChange={() => {}} disabled>
+  Unavailable
+</Toggle>
+```
+
+## Props
+
+### Toggle
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content inside the toggle. Can be a string, an icon, or any React element.
+</ParamField>
+
+<ParamField path="pressed" type="boolean">
+  Whether the toggle is in the active (pressed) state. Defaults to `false`.
+</ParamField>
+
+<ParamField path="onPressedChange" type="(pressed: boolean) => void">
+  Callback fired when the user presses the toggle. Receives the new state.
+</ParamField>
+
+<ParamField path="variant" type="'default' | 'outline'">
+  Visual style. `'default'` uses a secondary background when unpressed; `'outline'` shows a border. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="size" type="'default' | 'icon'">
+  `'icon'` renders a square button; `'default'` adds horizontal padding for text. Defaults to `'icon'`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Reduces opacity and prevents interaction. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the toggle container.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyle">
+  Additional styles applied to string children.
+</ParamField>
+
+### ToggleGroup / ToggleGroupSingle / ToggleGroupMultiple
+
+<ParamField path="items" type="ToggleGroupItem[]" required>
+  Array of items. Each item has `value` (string), `label` (string), optional `icon`, and optional `disabled`.
+</ParamField>
+
+<ParamField path="value" type="string | string[]">
+  Controlled selected value(s). `ToggleGroupSingle` uses a `string`; `ToggleGroupMultiple` uses `string[]`.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: string | string[]) => void">
+  Callback fired when the selection changes.
+</ParamField>
+
+<ParamField path="type" type="'single' | 'multiple'">
+  Selection mode (used on the base `ToggleGroup`). Defaults to `'single'`.
+</ParamField>
+
+<ParamField path="variant" type="'default' | 'outline'">
+  Visual style applied to all items. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="size" type="'default' | 'icon'">
+  Size applied to all items. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="orientation" type="'horizontal' | 'vertical'">
+  Layout direction of the group. Defaults to `'horizontal'`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Disables all items. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the group container.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `lucide-react-native` | Icon support inside toggle items |

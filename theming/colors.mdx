@@ -1,0 +1,258 @@
+---
+title: "Color tokens and palette in BNA UI"
+description: "BNA UI uses semantic color tokens in colors.ts to define light and dark palettes. Override any token to apply your brand across every component."
+---
+
+BNA UI's color system is built on semantic tokens — names like `primary`, `card`, and `destructive` that describe a color's role rather than its value. Every component reads from these tokens, so changing a single entry in `theme/colors.ts` propagates your brand across the entire app.
+
+## Token structure
+
+`theme/colors.ts` exports two objects — `lightColors` and `darkColors` — each containing the same set of token keys. The `Colors` export combines them under `Colors.light` and `Colors.dark`.
+
+```ts theme/colors.ts
+export const Colors = {
+  light: lightColors,
+  dark: darkColors,
+};
+```
+
+### Semantic tokens
+
+These tokens map to specific UI roles and are used throughout all BNA UI components:
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `background` | `#FFFFFF` | `#000000` | Screen background |
+| `foreground` | `#000000` | `#FFFFFF` | Default text on background |
+| `card` | `#F2F2F7` | `#1C1C1E` | Card and surface backgrounds |
+| `cardForeground` | `#000000` | `#FFFFFF` | Text on card surfaces |
+| `popover` | `#F2F2F7` | `#18181b` | Popover and dropdown backgrounds |
+| `popoverForeground` | `#000000` | `#FFFFFF` | Text inside popovers |
+| `primary` | `#18181b` | `#e4e4e7` | Primary actions and interactive elements |
+| `primaryForeground` | `#FFFFFF` | `#18181b` | Text on primary-colored surfaces |
+| `secondary` | `#F2F2F7` | `#1C1C1E` | Secondary actions |
+| `secondaryForeground` | `#18181b` | `#FFFFFF` | Text on secondary surfaces |
+| `muted` | `#78788033` | `#78788033` | Disabled or de-emphasized fills |
+| `mutedForeground` | `#71717a` | `#a1a1aa` | De-emphasized text |
+| `accent` | `#F2F2F7` | `#1C1C1E` | Highlighted or hovered states |
+| `accentForeground` | `#18181b` | `#FFFFFF` | Text on accent surfaces |
+| `destructive` | `#ef4444` | `#dc2626` | Delete, error, and danger actions |
+| `destructiveForeground` | `#FFFFFF` | `#FFFFFF` | Text on destructive surfaces |
+| `border` | `#C6C6C8` | `#38383A` | Dividers and outline borders |
+| `input` | `#e4e4e7` | `rgba(255,255,255,0.15)` | Input field backgrounds |
+| `ring` | `#a1a1aa` | `#71717a` | Focus rings |
+| `text` | `#000000` | `#FFFFFF` | Body text |
+| `textMuted` | `#71717a` | `#a1a1aa` | Captions and secondary text |
+
+### Accent colors
+
+BNA UI also provides a set of named accent colors that automatically shift to their platform-appropriate dark-mode values:
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `blue` | `#007AFF` | `#0A84FF` |
+| `green` | `#34C759` | `#30D158` |
+| `red` | `#FF3B30` | `#FF453A` |
+| `orange` | `#FF9500` | `#FF9F0A` |
+| `yellow` | `#FFCC00` | `#FFD60A` |
+| `pink` | `#FF2D92` | `#FF375F` |
+| `purple` | `#AF52DE` | `#BF5AF2` |
+| `teal` | `#5AC8FA` | `#64D2FF` |
+| `indigo` | `#5856D6` | `#5E5CE6` |
+
+## Full palette reference
+
+<Tabs>
+  <Tab title="Light theme">
+    ```ts theme/colors.ts
+    const lightColors = {
+      background: '#FFFFFF',
+      foreground: '#000000',
+
+      card: '#F2F2F7',
+      cardForeground: '#000000',
+
+      popover: '#F2F2F7',
+      popoverForeground: '#000000',
+
+      primary: '#18181b',
+      primaryForeground: '#FFFFFF',
+
+      secondary: '#F2F2F7',
+      secondaryForeground: '#18181b',
+
+      muted: '#78788033',
+      mutedForeground: '#71717a',
+
+      accent: '#F2F2F7',
+      accentForeground: '#18181b',
+
+      destructive: '#ef4444',
+      destructiveForeground: '#FFFFFF',
+
+      border: '#C6C6C8',
+      input: '#e4e4e7',
+      ring: '#a1a1aa',
+
+      text: '#000000',
+      textMuted: '#71717a',
+
+      tint: '#18181b',
+      icon: '#71717a',
+      tabIconDefault: '#71717a',
+      tabIconSelected: '#18181b',
+
+      blue: '#007AFF',
+      green: '#34C759',
+      red: '#FF3B30',
+      orange: '#FF9500',
+      yellow: '#FFCC00',
+      pink: '#FF2D92',
+      purple: '#AF52DE',
+      teal: '#5AC8FA',
+      indigo: '#5856D6',
+    };
+    ```
+  </Tab>
+  <Tab title="Dark theme">
+    ```ts theme/colors.ts
+    const darkColors = {
+      background: '#000000',
+      foreground: '#FFFFFF',
+
+      card: '#1C1C1E',
+      cardForeground: '#FFFFFF',
+
+      popover: '#18181b',
+      popoverForeground: '#FFFFFF',
+
+      primary: '#e4e4e7',
+      primaryForeground: '#18181b',
+
+      secondary: '#1C1C1E',
+      secondaryForeground: '#FFFFFF',
+
+      muted: '#78788033',
+      mutedForeground: '#a1a1aa',
+
+      accent: '#1C1C1E',
+      accentForeground: '#FFFFFF',
+
+      destructive: '#dc2626',
+      destructiveForeground: '#FFFFFF',
+
+      border: '#38383A',
+      input: 'rgba(255, 255, 255, 0.15)',
+      ring: '#71717a',
+
+      text: '#FFFFFF',
+      textMuted: '#a1a1aa',
+
+      tint: '#FFFFFF',
+      icon: '#a1a1aa',
+      tabIconDefault: '#a1a1aa',
+      tabIconSelected: '#FFFFFF',
+
+      blue: '#0A84FF',
+      green: '#30D158',
+      red: '#FF453A',
+      orange: '#FF9F0A',
+      yellow: '#FFD60A',
+      pink: '#FF375F',
+      purple: '#BF5AF2',
+      teal: '#64D2FF',
+      indigo: '#5E5CE6',
+    };
+    ```
+  </Tab>
+</Tabs>
+
+## Customize your palette
+
+To rebrand BNA UI, edit the values in `theme/colors.ts`. You only need to update the tokens that differ from the defaults — all components will pick up the changes automatically.
+
+<Steps>
+  <Step title="Open theme/colors.ts">
+    Find the `lightColors` and `darkColors` objects in your project's `theme/colors.ts` file.
+  </Step>
+  <Step title="Update your brand tokens">
+    Change the tokens that represent your brand. At minimum, update `primary` and `primaryForeground`:
+
+    ```ts theme/colors.ts
+    const lightColors = {
+      // ...existing tokens
+      primary: '#6D28D9',        // your brand color
+      primaryForeground: '#FFFFFF',
+    };
+
+    const darkColors = {
+      // ...existing tokens
+      primary: '#8B5CF6',        // lighter variant for dark mode
+      primaryForeground: '#FFFFFF',
+    };
+    ```
+  </Step>
+  <Step title="Verify across components">
+    Run your app and check that buttons, inputs, and interactive elements reflect the new color. Because all components share the same tokens, one change updates everything.
+  </Step>
+</Steps>
+
+<Tip>
+  Keep light and dark variants of the same token visually distinct. A dark-mode `primary` should be lighter than its light-mode counterpart so it reads well on a dark background.
+</Tip>
+
+## Use tokens in your own components
+
+Import the `useColor` hook to read any token in the active palette. Pass the token name as a string — TypeScript will autocomplete valid keys from `ColorKeys`.
+
+```tsx
+import { useColor } from '@/hooks/useColor';
+import { StyleSheet, View, Text } from 'react-native';
+
+export function PriceBadge({ amount }: { amount: number }) {
+  const bg = useColor('primary');
+  const fg = useColor('primaryForeground');
+
+  return (
+    <View style={[styles.badge, { backgroundColor: bg }]}>
+      <Text style={{ color: fg }}>${amount}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+});
+```
+
+You can also supply per-scheme overrides that bypass the palette entirely:
+
+```tsx
+// Always uses these exact values, regardless of palette changes
+const highlight = useColor('blue', {
+  light: '#005EC5',
+  dark: '#409CFF',
+});
+```
+
+## Semantic color utilities
+
+`colors.ts` also exports a `withOpacity` helper and a `semanticColors` map for common state colors:
+
+```ts
+import { withOpacity, semanticColors } from '@/theme/colors';
+import { useColorScheme } from '@/hooks/useColorScheme';
+
+const scheme = useColorScheme() ?? 'light';
+
+// Semi-transparent overlay
+const overlay = withOpacity('#000000', 0.4); // 'rgba(0, 0, 0, 0.4)'
+
+// State-specific semantic colors
+const successColor = semanticColors[scheme].success;
+const warningColor = semanticColors[scheme].warning;
+```

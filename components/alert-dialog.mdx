@@ -1,0 +1,268 @@
+---
+title: "AlertDialog — modal confirmation dialogs"
+description: "A fade-animated modal confirmation dialog with title, description, and confirm/cancel buttons, built on React Native Modal with react-native-reanimated."
+---
+
+`AlertDialog` renders a centered card over a dimmed backdrop using React Native's `Modal`. It animates in and out with a smooth fade via `react-native-reanimated`. The dialog is composable: `title`, `description`, and custom `children` are all optional, so you can use it for anything from a simple "Are you sure?" confirmation to a form-in-dialog pattern. The `useAlertDialog` helper hook manages open/close state with zero boilerplate.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add alert-dialog
+    ```
+  </Step>
+  <Step title="Import the component and hook">
+    ```tsx
+    import { AlertDialog, useAlertDialog } from '@/components/ui/alert-dialog';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install react-native-reanimated
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add react-native-reanimated
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add react-native-reanimated
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add react-native-reanimated
+    ```
+  </Tab>
+</Tabs>
+
+The component also depends on `card` and `button` from BNA UI:
+
+```bash
+npx bna-ui add card button
+```
+
+## Usage
+
+```tsx
+import { AlertDialog, useAlertDialog } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+
+export default function Example() {
+  const { isVisible, open, close } = useAlertDialog();
+
+  return (
+    <>
+      <Button onPress={open}>Open dialog</Button>
+
+      <AlertDialog
+        isVisible={isVisible}
+        onClose={close}
+        title="Confirm action"
+        description="Are you sure you want to continue? This cannot be undone."
+        confirmText="Continue"
+        cancelText="Go back"
+        onConfirm={() => {
+          /* handle confirm */
+          close();
+        }}
+        onCancel={close}
+      />
+    </>
+  );
+}
+```
+
+## Delete confirmation pattern
+
+The most common use case is gating a destructive action behind a confirmation step:
+
+```tsx
+import { AlertDialog, useAlertDialog } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+
+export default function DeleteItemButton({ onDelete }: { onDelete: () => void }) {
+  const dialog = useAlertDialog();
+
+  const handleConfirm = () => {
+    onDelete();
+    dialog.close();
+  };
+
+  return (
+    <>
+      <Button variant="destructive" onPress={dialog.open}>
+        Delete item
+      </Button>
+
+      <AlertDialog
+        isVisible={dialog.isVisible}
+        onClose={dialog.close}
+        title="Delete item?"
+        description="This will permanently remove the item and all associated data. You cannot undo this action."
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={handleConfirm}
+        onCancel={dialog.close}
+      />
+    </>
+  );
+}
+```
+
+## Without cancel button
+
+For informational dialogs that only need acknowledgment:
+
+```tsx
+<AlertDialog
+  isVisible={dialog.isVisible}
+  onClose={dialog.close}
+  title="Terms updated"
+  description="Our privacy policy has been updated. Please review the changes before continuing."
+  confirmText="Got it"
+  showCancelButton={false}
+  onConfirm={dialog.close}
+/>
+```
+
+## Non-dismissible dialog
+
+By default, tapping the backdrop calls `onCancel` and closes the dialog. Set `dismissible={false}` to prevent this:
+
+```tsx
+<AlertDialog
+  isVisible={dialog.isVisible}
+  onClose={dialog.close}
+  title="Required action"
+  description="You must complete this step before continuing."
+  confirmText="Complete"
+  dismissible={false}
+  showCancelButton={false}
+  onConfirm={handleComplete}
+/>
+```
+
+## With custom content
+
+Pass `children` to render arbitrary content inside the dialog body, below the description and above the footer:
+
+```tsx
+import { AlertDialog, useAlertDialog } from '@/components/ui/alert-dialog';
+import { Text } from '@/components/ui/text';
+import { View } from 'react-native';
+
+export default function RatingDialog() {
+  const dialog = useAlertDialog();
+  const [rating, setRating] = React.useState(0);
+
+  return (
+    <>
+      <Button onPress={dialog.open}>Rate your experience</Button>
+
+      <AlertDialog
+        isVisible={dialog.isVisible}
+        onClose={dialog.close}
+        title="How did we do?"
+        confirmText="Submit"
+        onConfirm={() => {
+          submitRating(rating);
+          dialog.close();
+        }}
+        onCancel={dialog.close}
+      >
+        {/* star picker or other custom content */}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <Text key={star} onPress={() => setRating(star)}>
+              {star <= rating ? '★' : '☆'}
+            </Text>
+          ))}
+        </View>
+      </AlertDialog>
+    </>
+  );
+}
+```
+
+## Props
+
+### AlertDialog
+
+<ParamField path="isVisible" type="boolean" required>
+  Controls whether the dialog is open. Manage this with the `useAlertDialog` hook or your own state.
+</ParamField>
+
+<ParamField path="onClose" type="() => void" required>
+  Called after the close animation completes. Should set `isVisible` to `false`.
+</ParamField>
+
+<ParamField path="title" type="string">
+  The headline shown in the dialog header.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Supporting text shown below the title.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Custom content rendered in the card body, between the header and footer.
+</ParamField>
+
+<ParamField path="confirmText" type="string">
+  Label for the primary action button. Defaults to `'OK'`.
+</ParamField>
+
+<ParamField path="cancelText" type="string">
+  Label for the secondary action button. Defaults to `'Cancel'`.
+</ParamField>
+
+<ParamField path="onConfirm" type="() => void">
+  Called when the confirm button is pressed, before the dialog closes.
+</ParamField>
+
+<ParamField path="onCancel" type="() => void">
+  Called when the cancel button or backdrop is pressed.
+</ParamField>
+
+<ParamField path="showCancelButton" type="boolean">
+  Whether to render the cancel button. Defaults to `true`.
+</ParamField>
+
+<ParamField path="dismissible" type="boolean">
+  Whether tapping the backdrop closes the dialog. Defaults to `true`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the dialog card wrapper.
+</ParamField>
+
+### useAlertDialog
+
+Returns an object with:
+
+<ParamField path="isVisible" type="boolean">
+  Current open state of the dialog.
+</ParamField>
+
+<ParamField path="open" type="() => void">
+  Sets `isVisible` to `true`.
+</ParamField>
+
+<ParamField path="close" type="() => void">
+  Sets `isVisible` to `false`.
+</ParamField>
+
+<ParamField path="toggle" type="() => void">
+  Toggles `isVisible` between `true` and `false`.
+</ParamField>

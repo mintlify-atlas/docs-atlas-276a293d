@@ -1,80 +1,145 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "BNA UI quickstart — scaffold and run in 5 minutes"
+description: "Scaffold a working Expo app with BNA UI components in under 5 minutes — no configuration required, just one command to get up and running."
 ---
 
-## Get started in three steps
+BNA UI gives you a fully configured Expo project — with navigation, theming, and TypeScript — in a single command. Once your project is running, you can add individual UI components on demand using the `bna-ui add` command. This guide walks you through everything from first scaffold to your first running screen.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  BNA UI requires **Node.js 16 or later**. Run `node --version` to confirm before you begin.
+</Note>
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Create a new project">
+    Run the init command to scaffold a new Expo app with BNA UI pre-configured. You can pass a project name directly or let the CLI prompt you for one.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    <CodeGroup>
 
-### Step 2: Deploy your changes
+    ```bash npx
+    npx bna-ui init my-app
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash yarn
+    yarn dlx bna-ui init my-app
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```bash pnpm
+    pnpm dlx bna-ui init my-app
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash bun
+    bunx bna-ui init my-app
+    ```
 
-### Step 3: Go live
+    </CodeGroup>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    The CLI will detect your package manager automatically from how you invoke it, or you can pass `--npm`, `--yarn`, `--pnpm`, or `--bun` explicitly. It copies the starter template, sets your project name in `package.json` and `app.json`, then installs all dependencies.
+  </Step>
+
+  <Step title="Navigate to your project">
+    Once the scaffold completes, move into the newly created directory:
+
+    ```bash
+    cd my-app
+    ```
+  </Step>
+
+  <Step title="Start the development server">
+    Launch the Expo dev server to open your app on a device or simulator:
+
+    <CodeGroup>
+
+    ```bash npm
+    npm start
+    ```
+
+    ```bash yarn
+    yarn start
+    ```
+
+    ```bash pnpm
+    pnpm start
+    ```
+
+    ```bash bun
+    bun start
+    ```
+
+    </CodeGroup>
+
+    Press `i` to open on iOS Simulator, `a` for Android Emulator, or `w` for the browser. You can also scan the QR code with the Expo Go app on a physical device.
+
+    | Platform | Command |
+    | --- | --- |
+    | iOS | `npm run ios` |
+    | Android | `npm run android` |
+    | Web | `npm run web` |
+  </Step>
+
+  <Step title="Add your first components">
+    With your app running, open a new terminal tab and use `bna-ui add` to install components into your project. Components are copied directly into `components/ui/` so you own the code.
+
+    ```bash
+    npx bna-ui add button card input
+    ```
+
+    You can add multiple components in a single command. The CLI resolves dependencies between components automatically and installs any required packages.
+  </Step>
+
+  <Step title="Import and use components">
+    Components are added to `@/components/ui/`. Import them directly in your screens:
+
+    ```tsx app/index.tsx
+    import React from 'react';
+    import { Button } from '@/components/ui/button';
+    import { Card } from '@/components/ui/card';
+    import { Input } from '@/components/ui/input';
+    import { View } from '@/components/ui/view';
+
+    export default function HomeScreen() {
+      return (
+        <View style={{ flex: 1, padding: 20 }}>
+          <Card>
+            <Input placeholder="Enter your email" keyboardType="email-address" />
+            <Button
+              variant="success"
+              onPress={() => console.log('Button pressed!')}
+            >
+              Get Started
+            </Button>
+          </Card>
+        </View>
+      );
+    }
+    ```
+
+    Save the file and Expo's fast refresh will display your changes immediately.
+  </Step>
+</Steps>
+
+## What's included in the starter
+
+The scaffold creates a complete Expo Router project with the following structure already wired up:
+
+- **Expo Router** — file-based navigation with tab and stack layouts
+- **Light & dark mode** — automatic theme switching via a flexible color token system
+- **TypeScript** — strict configuration with path aliases (`@/`) pre-configured
+- **React Native Reanimated** — ready for smooth animations
+- **Cross-platform** — configured for iOS, Android, Web, and Expo Go
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation" icon="wrench" href="/installation">
+    Add BNA UI to an existing Expo project instead of starting fresh
+  </Card>
+  <Card title="Components" icon="puzzle-piece" href="/components/button">
+    Browse 50+ components: forms, layout, media, charts, and more
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/cli/init">
+    Full reference for `bna-ui init`, `add`, and `convex` commands
+  </Card>
+  <Card title="Theming" icon="palette" href="/theming/overview">
+    Customize colors, spacing, and dark mode for your brand
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

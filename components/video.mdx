@@ -1,0 +1,203 @@
+---
+title: "Video — playback with controls and theming"
+description: "A themed video player built on expo-video with custom gesture controls, subtitle support, mute toggle, seek bar, and picture-in-picture for React Native."
+---
+
+The `Video` component wraps `expo-video`'s `VideoView` with a fully custom control layer: a scrubable progress bar built with Reanimated, tap-to-play/pause, double-tap seek gestures, mute toggle, subtitle rendering, and optional picture-in-picture. Controls auto-hide after three seconds of inactivity while the video plays and reappear on any tap.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add video
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Video } from '@/components/ui/video';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { Video } from '@/components/ui/video';
+
+export default function Example() {
+  return (
+    <Video
+      source={{ uri: 'https://example.com/clip.mp4' }}
+      style={{ width: '100%', height: 220 }}
+    />
+  );
+}
+```
+
+## Autoplay and loop
+
+```tsx
+<Video
+  source={{ uri: 'https://example.com/clip.mp4' }}
+  autoPlay
+  loop
+  muted
+  style={{ width: '100%', height: 220 }}
+/>
+```
+
+## Native controls
+
+Pass `nativeControls` to hand off the control UI entirely to the system player. The custom overlay is hidden in this mode.
+
+```tsx
+<Video
+  source={{ uri: 'https://example.com/clip.mp4' }}
+  nativeControls
+  style={{ width: '100%', height: 220 }}
+/>
+```
+
+## Content fit
+
+<Tabs>
+  <Tab title="cover">
+    ```tsx
+    <Video source={source} contentFit="cover" style={{ width: '100%', height: 220 }} />
+    ```
+  </Tab>
+  <Tab title="contain">
+    ```tsx
+    <Video source={source} contentFit="contain" style={{ width: '100%', height: 220 }} />
+    ```
+  </Tab>
+  <Tab title="fill">
+    ```tsx
+    <Video source={source} contentFit="fill" style={{ width: '100%', height: 220 }} />
+    ```
+  </Tab>
+</Tabs>
+
+## Subtitles
+
+Pass a `subtitles` array of timed cue objects. The component overlays the matching subtitle above the progress bar while the video plays.
+
+```tsx
+<Video
+  source={{ uri: 'https://example.com/clip.mp4' }}
+  subtitles={[
+    { start: 2, end: 5, text: 'Hello, world.' },
+    { start: 6, end: 10, text: 'Welcome to BNA UI.' },
+  ]}
+  style={{ width: '100%', height: 220 }}
+/>
+```
+
+## Callbacks
+
+```tsx
+<Video
+  source={source}
+  onLoad={() => console.log('ready')}
+  onError={(err) => console.error(err)}
+  onPlaybackStatusUpdate={({ currentTime, duration, isPlaying }) => {
+    console.log(`${currentTime} / ${duration} — playing: ${isPlaying}`);
+  }}
+  onFullscreenUpdate={(isFullscreen) => console.log('fullscreen:', isFullscreen)}
+  style={{ width: '100%', height: 220 }}
+/>
+```
+
+## Imperative ref
+
+Use a `ref` to call play, pause, and seek from outside the component.
+
+```tsx
+import { useRef } from 'react';
+import { VideoView } from 'expo-video';
+import { Video } from '@/components/ui/video';
+import { Button } from '@/components/ui/button';
+
+export default function Example() {
+  const videoRef = useRef<VideoView>(null);
+
+  return (
+    <>
+      <Video ref={videoRef} source={source} style={{ width: '100%', height: 220 }} />
+      <Button onPress={() => videoRef.current?.pause()}>Pause</Button>
+    </>
+  );
+}
+```
+
+## Props
+
+<ParamField path="source" type="VideoSource" required>
+  The video source. Accepts a URI string object `{ uri: string }`, a local `require()` asset, or any other `VideoSource` shape accepted by `expo-video`.
+</ParamField>
+
+<ParamField path="autoPlay" type="boolean">
+  Start playback as soon as the player is ready. Defaults to `false`.
+</ParamField>
+
+<ParamField path="loop" type="boolean">
+  Restart the video automatically when it reaches the end. Defaults to `false`.
+</ParamField>
+
+<ParamField path="muted" type="boolean">
+  Begin playback with audio muted. The user can toggle mute via the on-screen button. Defaults to `false`.
+</ParamField>
+
+<ParamField path="nativeControls" type="boolean">
+  Delegate the control UI to the platform's native video player. Hides the custom overlay. Defaults to `false`.
+</ParamField>
+
+<ParamField path="allowsFullscreen" type="boolean">
+  Allow the native player to enter fullscreen mode. Defaults to `true`.
+</ParamField>
+
+<ParamField path="allowsPictureInPicture" type="boolean">
+  Allow picture-in-picture mode on supported devices. Defaults to `true`.
+</ParamField>
+
+<ParamField path="contentFit" type="'contain' | 'cover' | 'fill'">
+  How the video frame is sized within its container. Defaults to `'cover'`.
+</ParamField>
+
+<ParamField path="seekBy" type="number">
+  Number of seconds to seek on a left or right double-tap gesture. Defaults to `2`.
+</ParamField>
+
+<ParamField path="subtitles" type="Array<{ start: number; end: number; text: string }>">
+  Timed subtitle cues. Each entry specifies a `start` and `end` time in seconds, and the `text` to display in that window.
+</ParamField>
+
+<ParamField path="onLoad" type="() => void">
+  Fired once when the player has finished loading the source and is ready to play.
+</ParamField>
+
+<ParamField path="onError" type="(error: any) => void">
+  Fired when the player encounters an error during initialization or playback.
+</ParamField>
+
+<ParamField path="onPlaybackStatusUpdate" type="(status: { currentTime: number; duration: number; isPlaying: boolean }) => void">
+  Called approximately four times per second while the video is loaded, providing current playback state.
+</ParamField>
+
+<ParamField path="onFullscreenUpdate" type="(isFullscreen: boolean) => void">
+  Fired when the video enters or exits fullscreen mode.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outermost container.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-video` | Native video player engine |
+| `lucide-react-native` | Play, pause, volume icons |
+| `react-native-gesture-handler` | Tap and double-tap gesture recognition |
+| `react-native-reanimated` | Animated progress bar and control fade |

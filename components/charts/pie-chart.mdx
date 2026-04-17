@@ -1,0 +1,186 @@
+---
+title: "PieChart — proportional data in circular form"
+description: "Animated pie chart for React Native with percentage labels, colour-coded legend, per-slice colours, and a fade-in animation powered by react-native-reanimated."
+---
+
+`PieChart` divides a circle into slices proportional to the `value` of each data item. Each slice fades in on mount and is labelled with its percentage. A colour-coded legend is rendered below the chart automatically. For a hollow-centre variant, use `DoughnutChart` (installed with `npx bna-ui add doughnut-chart`).
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add pie-chart
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `react-native-svg`, `react-native-reanimated`, and `react-native-gesture-handler`, then copies `components/charts/pie-chart.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { PieChart } from '@/components/charts/pie-chart';
+```
+
+## Data format
+
+Each entry requires a `label` string and a numeric `value`. Supply an optional `color` hex string to override the auto-assigned colour for that slice.
+
+```tsx
+const data = [
+  { label: 'Direct',   value: 40 },
+  { label: 'Organic',  value: 30 },
+  { label: 'Referral', value: 20 },
+  { label: 'Social',   value: 10 },
+];
+```
+
+When no `color` is provided, slices are assigned colours cycling through `primary`, `blue`, `green`, `orange`, `purple`, and `pink` from the active theme.
+
+## Basic usage
+
+```tsx
+import { PieChart } from '@/components/charts/pie-chart';
+import { ChartContainer } from '@/components/charts/chart-container';
+
+const data = [
+  { label: 'Direct',   value: 40 },
+  { label: 'Organic',  value: 30 },
+  { label: 'Referral', value: 20 },
+  { label: 'Social',   value: 10 },
+];
+
+export default function Example() {
+  return (
+    <ChartContainer title="Traffic sources" description="Last 30 days">
+      <PieChart data={data} />
+    </ChartContainer>
+  );
+}
+```
+
+## Custom colours
+
+```tsx
+const data = [
+  { label: 'iOS',     value: 54, color: '#3B82F6' },
+  { label: 'Android', value: 38, color: '#10B981' },
+  { label: 'Web',     value: 22, color: '#F59E0B' },
+  { label: 'Other',   value: 8,  color: '#8B5CF6' },
+];
+
+<PieChart data={data} />
+```
+
+## Without labels
+
+Hide the percentage labels inside the slices when the chart is small or when the legend alone is sufficient.
+
+```tsx
+<PieChart
+  data={data}
+  config={{ showLabels: false }}
+/>
+```
+
+## Custom height and animation
+
+```tsx
+<PieChart
+  data={data}
+  config={{
+    height: 260,
+    animated: true,
+    duration: 1200,
+  }}
+/>
+```
+
+## PieChart vs DoughnutChart
+
+<Tabs>
+  <Tab title="PieChart">
+    ```tsx
+    import { PieChart } from '@/components/charts/pie-chart';
+
+    // Solid filled circle — classic proportional chart
+    <PieChart data={data} />
+    ```
+  </Tab>
+  <Tab title="DoughnutChart">
+    ```tsx
+    import { DoughnutChart } from '@/components/charts/doughnut-chart';
+
+    // Hollow centre — supports a centre label, feels lighter visually
+    <DoughnutChart data={data} />
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  `DoughnutChart` is a separate component installed with `npx bna-ui add doughnut-chart`. It supports interactive legend items and an optional centre label for displaying a total or selected-slice value.
+</Note>
+
+## Large datasets
+
+When there are many slices, small slices become hard to read. Consider grouping anything below a threshold into an "Other" category before passing data to the chart.
+
+```tsx
+const THRESHOLD = 5; // percent
+
+const total = rawData.reduce((sum, d) => sum + d.value, 0);
+const [main, small] = rawData.reduce(
+  ([m, s], item) =>
+    (item.value / total) * 100 >= THRESHOLD
+      ? [[...m, item], s]
+      : [m, [...s, item]],
+  [[], []]
+);
+
+const data = [
+  ...main,
+  ...(small.length
+    ? [{ label: 'Other', value: small.reduce((s, d) => s + d.value, 0) }]
+    : []),
+];
+```
+
+## Props
+
+<ParamField path="data" type="ChartDataPoint[]" required>
+  Array of pie slices. Each item must have a `label` string and a numeric `value`. An optional `color` hex string overrides the auto-assigned theme colour for that slice.
+</ParamField>
+
+<ParamField path="config" type="ChartConfig">
+  Configuration object. All fields are optional.
+</ParamField>
+
+<ParamField path="config.height" type="number">
+  Height of the SVG canvas in pixels. The pie radius is derived from `min(width, height) / 2 - 20`. Defaults to `200`.
+</ParamField>
+
+<ParamField path="config.showLabels" type="boolean">
+  Show percentage labels inside each slice. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.animated" type="boolean">
+  Fade slices in on mount. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.duration" type="number">
+  Duration of the fade-in animation in milliseconds. Defaults to `1000`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container `View`.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `react-native-svg` | SVG rendering for slices, arcs, and percentage text |
+| `react-native-reanimated` | UI-thread opacity animation |
+| `react-native-gesture-handler` | Touch handling for interactive slices |

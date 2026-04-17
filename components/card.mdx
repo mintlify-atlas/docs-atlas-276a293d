@@ -1,0 +1,290 @@
+---
+title: "Card component for grouped content sections"
+description: "A themed surface container with composable CardHeader, CardTitle, CardDescription, CardContent, and CardFooter sub-components for BNA UI layouts."
+---
+
+`Card` is BNA UI's primary surface component for grouping related content. It applies a themed background color, rounded corners, subtle shadow, and consistent padding — then gets out of the way. Five composable sub-components (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`) let you structure the card however your design requires, or you can skip them and place children directly inside `Card`.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    Run the following command in your project root:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add card
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add card
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add card
+    ```
+
+    ```bash bun
+    bunx bna-ui add card
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/card.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/components/ui/card';
+```
+
+## Usage
+
+```tsx
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+
+export function UserCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Ahmed Bna</CardTitle>
+        <CardDescription>Full-stack mobile developer</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Text>Building apps with Expo and React Native since 2020.</Text>
+      </CardContent>
+      <CardFooter>
+        <Text variant="link">View profile</Text>
+        <Text variant="link">Send message</Text>
+      </CardFooter>
+    </Card>
+  );
+}
+```
+
+## Props
+
+### Card
+
+<ParamField path="children" type="React.ReactNode" required>
+  The card's content. Can be any combination of sub-components or arbitrary React nodes.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Overrides merged after the default card style. Use to adjust width, padding, border radius, or shadow.
+</ParamField>
+
+### CardHeader
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content rendered inside the header region, typically `CardTitle` and `CardDescription`.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Overrides for the header container. The default adds `marginBottom: 8`.
+</ParamField>
+
+### CardTitle
+
+<ParamField path="children" type="React.ReactNode" required>
+  The card's primary title text. Renders using the `title` text variant (24px / 700).
+</ParamField>
+
+<ParamField path="style" type="StyleProp<TextStyle>">
+  Additional text styles merged after the title variant style.
+</ParamField>
+
+### CardDescription
+
+<ParamField path="children" type="React.ReactNode" required>
+  Secondary descriptive text rendered below the title. Uses the `caption` text variant with muted color.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<TextStyle>">
+  Additional text styles merged after the caption variant style.
+</ParamField>
+
+### CardContent
+
+<ParamField path="children" type="React.ReactNode" required>
+  The main body of the card. No default padding is applied; add spacing via `style` or use BNA UI layout primitives.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Additional styles for the content container.
+</ParamField>
+
+### CardFooter
+
+<ParamField path="children" type="React.ReactNode" required>
+  Footer content, typically action buttons or links. Rendered in a row with `gap: 8` and `marginTop: 16`.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Overrides for the footer row container.
+</ParamField>
+
+## Examples
+
+### Simple card
+
+```tsx
+import { Card } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+
+export function SimpleCard() {
+  return (
+    <Card>
+      <Text variant="body">A minimal card with no sub-components.</Text>
+    </Card>
+  );
+}
+```
+
+### Card with image
+
+```tsx
+import { Image } from 'react-native';
+import {
+  Card,
+  CardContent,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+
+export function ImageCard() {
+  return (
+    <Card style={{ padding: 0, overflow: 'hidden' }}>
+      <Image
+        source={{ uri: 'https://picsum.photos/400/200' }}
+        style={{ width: '100%', height: 180 }}
+        resizeMode="cover"
+      />
+      <CardContent style={{ padding: 16 }}>
+        <CardTitle>Mountain Trail</CardTitle>
+        <CardDescription>Explore scenic routes in the Alps</CardDescription>
+      </CardContent>
+      <CardFooter style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+        <Text variant="link">View details</Text>
+      </CardFooter>
+    </Card>
+  );
+}
+```
+
+### Statistics grid
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Card, CardTitle, CardDescription } from '@/components/ui/card';
+
+const stats = [
+  { label: 'Revenue', value: '$48,200' },
+  { label: 'Users',   value: '12,430' },
+  { label: 'Orders',  value: '3,210'  },
+  { label: 'Returns', value: '42'     },
+];
+
+export function StatsGrid() {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      {stats.map((stat) => (
+        <Card key={stat.label} style={{ flex: 1, minWidth: '45%' }}>
+          <CardTitle>{stat.value}</CardTitle>
+          <CardDescription>{stat.label}</CardDescription>
+        </Card>
+      ))}
+    </View>
+  );
+}
+```
+
+### Login form card
+
+```tsx
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+import { View } from '@/components/ui/view';
+
+export function LoginCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sign in</CardTitle>
+        <CardDescription>Enter your credentials to continue</CardDescription>
+      </CardHeader>
+      <CardContent style={{ gap: 12 }}>
+        {/* Input components go here */}
+        <View style={{ height: 44, borderRadius: 8, backgroundColor: '#f0f0f0' }} />
+        <View style={{ height: 44, borderRadius: 8, backgroundColor: '#f0f0f0' }} />
+      </CardContent>
+      <CardFooter>
+        <Text variant="link">Forgot password?</Text>
+      </CardFooter>
+    </Card>
+  );
+}
+```
+
+### Nested cards
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+
+export function NestedCards() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Project overview</CardTitle>
+      </CardHeader>
+      <CardContent style={{ gap: 8 }}>
+        <Card style={{ padding: 12 }}>
+          <Text variant="subtitle">Phase 1</Text>
+          <Text variant="caption">Design & prototyping · Complete</Text>
+        </Card>
+        <Card style={{ padding: 12 }}>
+          <Text variant="subtitle">Phase 2</Text>
+          <Text variant="caption">Development · In progress</Text>
+        </Card>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+<Tip>
+  When nesting cards, reduce the inner card's padding via `style` to avoid visual heaviness. A value of `padding: 12` works well as a child of the default 18px outer card.
+</Tip>
+
+## Dependencies
+
+`Card` depends on BNA UI's `Text` and `View` components, the `useColor` hook, and `BORDER_RADIUS` from `theme/globals.ts`. All dependencies are installed automatically when you run `npx bna-ui add card`.

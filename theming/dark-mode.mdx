@@ -1,0 +1,177 @@
+---
+title: "Automatic light and dark mode in BNA UI apps"
+description: "BNA UI follows the device color scheme automatically. Add a manual toggle with useModeToggle or the mode-toggle component for user control."
+---
+
+BNA UI handles dark mode out of the box. Every component reads from the active color palette, so your app switches between light and dark themes automatically when the device preference changes — no extra code required. You can also give users a manual toggle using the `useModeToggle` hook or the pre-built `mode-toggle` component.
+
+## Automatic dark mode
+
+BNA UI detects the device color scheme through the `useColorScheme` hook. On native (iOS and Android), this wraps `useColorScheme` from `react-native`. On web, it uses a hydration-safe implementation that defaults to `'light'` during server rendering and updates once the client mounts.
+
+<Tabs>
+  <Tab title="Native">
+    ```ts hooks/useColorScheme.ts
+    export { useColorScheme } from 'react-native';
+    ```
+  </Tab>
+  <Tab title="Web">
+    ```ts hooks/useColorScheme.web.ts
+    import { useEffect, useState } from 'react';
+    import { useColorScheme as useRNColorScheme } from 'react-native';
+
+    export function useColorScheme() {
+      const [hasHydrated, setHasHydrated] = useState(false);
+
+      useEffect(() => {
+        setHasHydrated(true);
+      }, []);
+
+      const colorScheme = useRNColorScheme();
+
+      if (hasHydrated) {
+        return colorScheme;
+      }
+
+      return 'light';
+    }
+    ```
+  </Tab>
+</Tabs>
+
+The bundler automatically picks the correct file based on the platform, so you always import from `@/hooks/useColorScheme` and get the right implementation.
+
+## ThemeProvider wires it together
+
+`ThemeProvider` reads `useColorScheme` and passes the matching palette to React Navigation. Wrap your root layout with it once, and every screen and component inherits the correct theme automatically.
+
+```tsx app/_layout.tsx
+import { ThemeProvider } from '@/theme/theme-provider';
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <Stack />
+    </ThemeProvider>
+  );
+}
+```
+
+See the [Theming overview](/theming/overview) for the full `ThemeProvider` implementation.
+
+## Add the mode-toggle component
+
+The `mode-toggle` component gives users a button to cycle between light, dark, and system modes. Add it with the CLI:
+
+```bash
+npx bna-ui add mode-toggle
+```
+
+Then drop it anywhere in your UI — typically in a settings screen or the header:
+
+```tsx app/settings.tsx
+import { ModeToggle } from '@/components/ui/mode-toggle';
+
+export default function SettingsScreen() {
+  return (
+    <View style={{ flex: 1, padding: 24 }}>
+      <ModeToggle />
+    </View>
+  );
+}
+```
+
+## useModeToggle hook
+
+If you want to build your own toggle UI, use the `useModeToggle` hook directly. It exposes the current mode, an `isDark` boolean, and helpers to set or cycle the mode.
+
+```tsx
+import { useModeToggle } from '@/hooks/useModeToggle';
+
+export function ThemeToggleButton() {
+  const { isDark, mode, toggleMode, setMode } = useModeToggle();
+
+  return (
+    <View>
+      {/* Cycle through light → dark → system */}
+      <Button onPress={toggleMode}>
+        {isDark ? 'Dark' : 'Light'} (mode: {mode})
+      </Button>
+
+      {/* Or set a specific mode directly */}
+      <Button onPress={() => setMode('system')}>
+        Use system setting
+      </Button>
+    </View>
+  );
+}
+```
+
+### Hook return values
+
+| Value | Type | Description |
+| --- | --- | --- |
+| `isDark` | `boolean` | `true` when the active color scheme is dark |
+| `mode` | `'light' \| 'dark' \| 'system'` | The mode the user has selected |
+| `currentMode` | `ColorSchemeName` | The resolved scheme from the OS (`'light'` or `'dark'`) |
+| `toggleMode` | `() => void` | Cycles: light → dark → system → light |
+| `setMode` | `(mode: Mode) => void` | Sets a specific mode and calls `Appearance.setColorScheme` |
+
+<Note>
+  Setting `mode` to `'system'` calls `Appearance.setColorScheme(null)`, which resets the app to follow the OS preference again.
+</Note>
+
+## Conditional rendering based on color scheme
+
+Use `useColorScheme` directly when you need to render different content — not just different colors — based on the active theme.
+
+```tsx
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { SunIcon, MoonIcon } from 'lucide-react-native';
+
+export function ThemeIcon() {
+  const scheme = useColorScheme();
+
+  if (scheme === 'dark') {
+    return <MoonIcon size={20} color="#FFFFFF" />;
+  }
+
+  return <SunIcon size={20} color="#000000" />;
+}
+```
+
+For colors specifically, prefer `useColor` over manual conditionals — it handles the scheme lookup for you:
+
+```tsx
+import { useColor } from '@/hooks/useColor';
+
+export function StatusDot({ active }: { active: boolean }) {
+  // Automatically returns the right green for light or dark mode
+  const green = useColor('green');
+
+  return (
+    <View
+      style={{
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: active ? green : 'transparent',
+      }}
+    />
+  );
+}
+```
+
+<Tip>
+  Reserve `useColorScheme` for structural or content differences. Use `useColor` for any value that simply maps to a palette token.
+</Tip>
+
+## How the mode cycles
+
+When the user presses a toggle built with `useModeToggle`, the mode advances in a fixed sequence:
+
+```
+system → light → dark → system → ...
+```
+
+The underlying `Appearance.setColorScheme` call overrides the OS preference immediately, so the UI updates without restarting the app.

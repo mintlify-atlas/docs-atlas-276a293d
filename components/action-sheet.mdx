@@ -1,0 +1,263 @@
+---
+title: "ActionSheet — native bottom action menu"
+description: "A cross-platform bottom action menu using native ActionSheetIOS on iOS and a custom animated sheet on Android, with destructive and disabled option support."
+---
+
+`ActionSheet` presents a list of labelled actions from the bottom of the screen. On iOS it delegates directly to `ActionSheetIOS` for a fully native appearance. On Android it renders a custom animated sheet that matches the platform's material feel. Each option can be marked as `destructive` (rendered in red) or `disabled` (dimmed and non-interactive). A `useActionSheet` hook makes it easy to trigger the sheet from anywhere in the component tree without passing `visible` state manually.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add action-sheet
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add action-sheet
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add action-sheet
+    ```
+
+    ```bash bun
+    bunx bna-ui add action-sheet
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/action-sheet.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { ActionSheet, useActionSheet } from '@/components/ui/action-sheet';
+import type { ActionSheetOption } from '@/components/ui/action-sheet';
+```
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import { ActionSheet } from '@/components/ui/action-sheet';
+import type { ActionSheetOption } from '@/components/ui/action-sheet';
+import { Button } from '@/components/ui/button';
+
+const options: ActionSheetOption[] = [
+  { title: 'Share', onPress: () => console.log('Share') },
+  { title: 'Copy link', onPress: () => console.log('Copy') },
+  { title: 'Delete', onPress: () => console.log('Delete'), destructive: true },
+];
+
+export default function Example() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button onPress={() => setVisible(true)}>Show options</Button>
+
+      <ActionSheet
+        visible={visible}
+        onClose={() => setVisible(false)}
+        title="Choose an action"
+        message="Select what you would like to do with this item."
+        options={options}
+      />
+    </>
+  );
+}
+```
+
+## Props
+
+### ActionSheet
+
+<ParamField path="visible" type="boolean" required>
+  Controls whether the action sheet is shown. On iOS this triggers `ActionSheetIOS.showActionSheetWithOptions`; on Android it mounts the animated sheet.
+</ParamField>
+
+<ParamField path="onClose" type="() => void" required>
+  Called when the sheet is dismissed — either by choosing an option, tapping the cancel button, or pressing the backdrop.
+</ParamField>
+
+<ParamField path="options" type="ActionSheetOption[]" required>
+  Array of action objects to display. See the `ActionSheetOption` shape below.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Optional heading shown above the options list.
+</ParamField>
+
+<ParamField path="message" type="string">
+  Optional supporting text shown below the title.
+</ParamField>
+
+<ParamField path="cancelButtonTitle" type="string">
+  Label for the cancel button. Defaults to `'Cancel'`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the Android sheet surface. Has no effect on iOS.
+</ParamField>
+
+### ActionSheetOption
+
+<ParamField path="title" type="string" required>
+  The label displayed for this option.
+</ParamField>
+
+<ParamField path="onPress" type="() => void" required>
+  Called when the user selects this option.
+</ParamField>
+
+<ParamField path="destructive" type="boolean">
+  Renders the option in the destructive (red) color to indicate an irreversible action.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the option from being pressed and renders it at reduced opacity.
+</ParamField>
+
+<ParamField path="icon" type="React.ReactNode">
+  Optional icon node rendered to the left of the option title. Only visible on Android.
+</ParamField>
+
+### useActionSheet
+
+The `useActionSheet` hook returns an object with the following members:
+
+| Member | Type | Description |
+|---|---|---|
+| `show` | `(config) => void` | Opens the sheet with the supplied options, title, and message. |
+| `hide` | `() => void` | Closes the sheet. |
+| `ActionSheet` | `React.ReactElement` | Pre-wired `ActionSheet` element to render in your JSX. |
+| `isVisible` | `boolean` | Current visibility state. |
+
+## Examples
+
+### Destructive action
+
+```tsx
+import { useState } from 'react';
+import { ActionSheet } from '@/components/ui/action-sheet';
+import type { ActionSheetOption } from '@/components/ui/action-sheet';
+import { Button } from '@/components/ui/button';
+
+const options: ActionSheetOption[] = [
+  { title: 'Edit', onPress: () => console.log('Edit') },
+  {
+    title: 'Delete account',
+    onPress: () => console.log('Delete'),
+    destructive: true,
+  },
+];
+
+export default function DestructiveExample() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button onPress={() => setVisible(true)}>Manage account</Button>
+      <ActionSheet
+        visible={visible}
+        onClose={() => setVisible(false)}
+        title="Manage account"
+        message="Deleting your account is permanent and cannot be undone."
+        options={options}
+      />
+    </>
+  );
+}
+```
+
+### Using the hook
+
+The `useActionSheet` hook removes the need to manage `visible` state manually.
+
+```tsx
+import { useActionSheet } from '@/components/ui/action-sheet';
+import { Button } from '@/components/ui/button';
+
+export default function HookExample() {
+  const { show, ActionSheet } = useActionSheet();
+
+  const handlePress = () => {
+    show({
+      title: 'Export data',
+      options: [
+        { title: 'Export as CSV', onPress: () => console.log('CSV') },
+        { title: 'Export as JSON', onPress: () => console.log('JSON') },
+        {
+          title: 'Delete all data',
+          onPress: () => console.log('Delete'),
+          destructive: true,
+        },
+      ],
+    });
+  };
+
+  return (
+    <>
+      <Button onPress={handlePress}>Export</Button>
+      {ActionSheet}
+    </>
+  );
+}
+```
+
+### Options with icons (Android)
+
+```tsx
+import { useState } from 'react';
+import { ActionSheet } from '@/components/ui/action-sheet';
+import type { ActionSheetOption } from '@/components/ui/action-sheet';
+import { Button } from '@/components/ui/button';
+import { Share2, Link, Trash2 } from 'lucide-react-native';
+
+const options: ActionSheetOption[] = [
+  {
+    title: 'Share',
+    onPress: () => console.log('Share'),
+    icon: <Share2 size={18} />,
+  },
+  {
+    title: 'Copy link',
+    onPress: () => console.log('Copy'),
+    icon: <Link size={18} />,
+  },
+  {
+    title: 'Remove',
+    onPress: () => console.log('Remove'),
+    destructive: true,
+    icon: <Trash2 size={18} />,
+  },
+];
+
+export default function IconsExample() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button onPress={() => setVisible(true)}>Actions</Button>
+      <ActionSheet
+        visible={visible}
+        onClose={() => setVisible(false)}
+        options={options}
+      />
+    </>
+  );
+}
+```
+
+<Warning>
+  Icons are rendered only on Android. The native iOS `ActionSheetIOS` does not support custom icons per option.
+</Warning>
+
+## Dependencies
+
+`ActionSheet` uses `react-native-reanimated` for the Android slide-up animation and BNA UI's `Text` and `View` components with the `useColor` hook. On iOS it delegates to the built-in `ActionSheetIOS` API and has no additional native dependencies.

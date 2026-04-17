@@ -1,0 +1,217 @@
+---
+title: "Gallery — fullscreen swipeable image viewer"
+description: "A responsive image grid that opens a fullscreen modal with horizontal swiping, pinch-to-zoom, double-tap zoom, thumbnail strip, and optional share actions."
+---
+
+`Gallery` renders a configurable grid of images. Tapping any thumbnail opens a fullscreen modal where the user can swipe horizontally between images, pinch or double-tap to zoom, and scroll a thumbnail strip at the bottom to jump directly to any image. The component exposes optional download and share callbacks that activate icon buttons in the modal's top bar. All gestures are implemented with `react-native-gesture-handler` and `react-native-reanimated` so animations remain on the native thread.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add gallery
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Gallery, GalleryItem } from '@/components/ui/gallery';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { Gallery, GalleryItem } from '@/components/ui/gallery';
+
+const images: GalleryItem[] = [
+  { id: '1', uri: 'https://picsum.photos/seed/1/800/600' },
+  { id: '2', uri: 'https://picsum.photos/seed/2/800/600' },
+  { id: '3', uri: 'https://picsum.photos/seed/3/800/600' },
+  { id: '4', uri: 'https://picsum.photos/seed/4/800/600' },
+];
+
+export default function Example() {
+  return <Gallery items={images} />;
+}
+```
+
+## Grid layout
+
+Control the number of columns, spacing between items, and the aspect ratio of each thumbnail.
+
+```tsx
+<Gallery
+  items={images}
+  columns={3}
+  spacing={4}
+  aspectRatio={1}
+  borderRadius={8}
+/>
+```
+
+## With titles and descriptions
+
+Add `title` and `description` to each `GalleryItem` and enable the corresponding props to display them below each thumbnail in the grid and in the fullscreen modal.
+
+```tsx
+const images: GalleryItem[] = [
+  {
+    id: '1',
+    uri: 'https://picsum.photos/seed/1/800/600',
+    title: 'Mountain sunrise',
+    description: 'Taken at 5:30 AM on the summit trail.',
+  },
+];
+
+<Gallery
+  items={images}
+  showTitles
+  showDescriptions
+  showPages
+/>
+```
+
+## Download and share actions
+
+Pass `onDownload` and `onShare` to activate the corresponding icon buttons in the fullscreen modal header.
+
+```tsx
+<Gallery
+  items={images}
+  enableDownload
+  onDownload={(item) => saveToFiles(item.uri)}
+  enableShare
+  onShare={(item) => shareFile(item.uri)}
+/>
+```
+
+## Custom thumbnails
+
+Provide a `thumbnail` URI on each item to use a smaller image in the grid while keeping the full-resolution `uri` for the fullscreen view.
+
+```tsx
+const images: GalleryItem[] = [
+  {
+    id: '1',
+    uri: 'https://example.com/full/photo-1.jpg',
+    thumbnail: 'https://example.com/thumb/photo-1.jpg',
+  },
+];
+```
+
+## Custom item press handler
+
+Override the default fullscreen behavior by providing `onItemPress`. The fullscreen modal will not open when this prop is set.
+
+```tsx
+<Gallery
+  items={images}
+  onItemPress={(item, index) => {
+    console.log('tapped', item.id, 'at index', index);
+  }}
+/>
+```
+
+## Custom overlay
+
+Render additional content on top of each thumbnail — for example a selection checkbox or a play icon for video thumbnails.
+
+```tsx
+<Gallery
+  items={images}
+  renderCustomOverlay={(item, index) => (
+    <View style={{ position: 'absolute', top: 4, right: 4 }}>
+      <Badge variant="destructive">{index + 1}</Badge>
+    </View>
+  )}
+/>
+```
+
+## GalleryItem type
+
+```tsx
+interface GalleryItem {
+  id: string;       // Unique key used by FlatList
+  uri: string;      // Full-resolution image URI
+  title?: string;   // Optional label shown in grid and modal
+  description?: string; // Optional detail text shown in modal
+  thumbnail?: string;   // Optional smaller URI used in the grid
+}
+```
+
+## Props
+
+<ParamField path="items" type="GalleryItem[]" required>
+  Array of image objects to display. Each item must have a unique `id` and a `uri`.
+</ParamField>
+
+<ParamField path="columns" type="number">
+  Number of columns in the grid. Defaults to `4`.
+</ParamField>
+
+<ParamField path="spacing" type="number">
+  Gap between grid items in points. Defaults to `0`.
+</ParamField>
+
+<ParamField path="aspectRatio" type="number">
+  Height-to-width ratio of each grid thumbnail. `1` produces squares; `0.75` produces landscape thumbnails. Defaults to `1`.
+</ParamField>
+
+<ParamField path="borderRadius" type="number">
+  Border radius applied to each grid thumbnail. Defaults to `0`.
+</ParamField>
+
+<ParamField path="showPages" type="boolean">
+  Display a `"N of M"` counter in the fullscreen modal. Defaults to `false`.
+</ParamField>
+
+<ParamField path="showTitles" type="boolean">
+  Show `GalleryItem.title` below each grid thumbnail and in the fullscreen modal. Defaults to `false`.
+</ParamField>
+
+<ParamField path="showDescriptions" type="boolean">
+  Show `GalleryItem.description` below titles in the fullscreen modal. Defaults to `false`.
+</ParamField>
+
+<ParamField path="enableFullscreen" type="boolean">
+  Open the fullscreen modal when a thumbnail is tapped. Set to `false` to disable the modal entirely. Defaults to `true`.
+</ParamField>
+
+<ParamField path="enableZoom" type="boolean">
+  Allow pinch-to-zoom and double-tap-to-zoom in fullscreen mode. Defaults to `true`.
+</ParamField>
+
+<ParamField path="enableDownload" type="boolean">
+  Show the download icon button in the fullscreen modal header. Requires `onDownload` to be provided. Defaults to `false`.
+</ParamField>
+
+<ParamField path="enableShare" type="boolean">
+  Show the share icon button in the fullscreen modal header. Requires `onShare` to be provided. Defaults to `false`.
+</ParamField>
+
+<ParamField path="onItemPress" type="(item: GalleryItem, index: number) => void">
+  Custom handler for thumbnail taps. When provided the fullscreen modal does not open automatically.
+</ParamField>
+
+<ParamField path="onDownload" type="(item: GalleryItem) => void">
+  Called when the download button is tapped in fullscreen. Receives the currently displayed item.
+</ParamField>
+
+<ParamField path="onShare" type="(item: GalleryItem) => void">
+  Called when the share button is tapped in fullscreen. Receives the currently displayed item.
+</ParamField>
+
+<ParamField path="renderCustomOverlay" type="(item: GalleryItem, index: number) => React.ReactNode">
+  Render a custom overlay on each grid thumbnail. The node is absolutely positioned inside the thumbnail container.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-image` | Optimised image rendering in grid and fullscreen |
+| `lucide-react-native` | Close, download, and share icons |
+| `react-native-gesture-handler` | Pinch, pan, and double-tap gestures |
+| `react-native-reanimated` | Smooth zoom and translate animations |

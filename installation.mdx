@@ -1,0 +1,213 @@
+---
+title: "Install BNA UI in an existing Expo project"
+description: "Add BNA UI to an existing Expo project using bna-ui add — components are copied into your codebase so you own and customize them directly."
+---
+
+BNA UI works with both brand-new and existing Expo projects. If you are starting from scratch, the `bna-ui init` command scaffolds a fully configured app in one step. If you already have an Expo project, you can add individual components with `bna-ui add` without touching the rest of your codebase.
+
+## Prerequisites
+
+Before you begin, make sure you have:
+
+- **Node.js 16 or later** — run `node --version` to confirm
+- An **Expo project** using Expo Router (SDK 50+)
+- A package manager: npm, yarn, pnpm, or bun
+
+<Tabs>
+  <Tab title="New project">
+    ## Scaffold a new project
+
+    The fastest way to get started is to let `bna-ui init` create a complete Expo project with all dependencies, navigation, and theming already configured.
+
+    ```bash
+    npx bna-ui init my-app
+    ```
+
+    The CLI will prompt you for a project name if you omit it, then scaffold the project and install dependencies. You can pass `--skip-install` to skip the install step and run it yourself afterward.
+
+    ### Choose your package manager
+
+    BNA UI detects your package manager from how you invoke the CLI. You can also set it explicitly:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui init my-app --npm
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui init my-app --yarn
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui init my-app --pnpm
+    ```
+
+    ```bash bun
+    bunx bna-ui init my-app --bun
+    ```
+
+    </CodeGroup>
+
+    ### Start your app
+
+    ```bash
+    cd my-app
+    npm start
+    ```
+
+    ### Add components
+
+    Once the project is running, add components with `bna-ui add`:
+
+    ```bash
+    npx bna-ui add button card input
+    ```
+
+    Components are copied to `components/ui/` inside your project directory, so you own the source code and can customize them freely.
+
+    <Tip>
+      You can add multiple components in a single command. The CLI automatically resolves inter-component dependencies and installs any required npm packages.
+    </Tip>
+  </Tab>
+
+  <Tab title="Existing project">
+    ## Add to an existing project
+
+    If you already have an Expo project, you can add BNA UI components individually without modifying your project structure.
+
+    ### Step 1: Verify your project structure
+
+    `bna-ui add` must be run from the root of a valid React Native or Expo project. It looks for a `package.json` with Expo or React Native listed as a dependency.
+
+    ```bash
+    ls package.json   # confirm you are in the project root
+    ```
+
+    ### Step 2: Add components
+
+    Run `bna-ui add` followed by the component names you want:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add button
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add button
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add button
+    ```
+
+    ```bash bun
+    bunx bna-ui add button
+    ```
+
+    </CodeGroup>
+
+    You can add several components at once:
+
+    ```bash
+    npx bna-ui add button card input view
+    ```
+
+    If you run `bna-ui add` with no arguments, the CLI opens an interactive checklist so you can select components from the full registry.
+
+    ### Step 3: Handle existing files
+
+    If a component file already exists, the CLI will ask how to proceed:
+
+    - **Overwrite all** — replace every conflicting file
+    - **Skip conflicts** — install new components, leave existing files untouched
+    - **Choose individually** — decide per component
+    - **Cancel** — abort without making any changes
+
+    Pass `--overwrite` to always overwrite, or `--yes` to skip all prompts and skip conflicting components automatically.
+
+    ### Step 4: Import and use
+
+    Components are placed in `components/ui/` relative to your project root. Import them using the `@/` path alias:
+
+    ```tsx
+    import { Button } from '@/components/ui/button';
+    import { Card } from '@/components/ui/card';
+    import { Input } from '@/components/ui/input';
+    import { View } from '@/components/ui/view';
+
+    export default function MyScreen() {
+      return (
+        <View style={{ flex: 1, padding: 20 }}>
+          <Card>
+            <Input placeholder="Enter your email" keyboardType="email-address" />
+            <Button variant="success" onPress={() => console.log('Pressed!')}>
+              Submit
+            </Button>
+          </Card>
+        </View>
+      );
+    }
+    ```
+
+    <Note>
+      If your project does not have the `@/` alias configured, add it to your `tsconfig.json`:
+
+      ```json tsconfig.json
+      {
+        "compilerOptions": {
+          "baseUrl": ".",
+          "paths": {
+            "@/*": ["./*"]
+          }
+        }
+      }
+      ```
+    </Note>
+  </Tab>
+</Tabs>
+
+## Verify the installation
+
+After adding components, confirm everything is wired up correctly by starting the dev server and opening your app:
+
+```bash
+npm start
+```
+
+If your screen renders without errors, BNA UI is installed correctly.
+
+## Package manager detection
+
+BNA UI automatically detects your package manager from how you invoke the CLI:
+
+| Invocation | Detected package manager |
+| --- | --- |
+| `npx bna-ui` | npm |
+| `yarn dlx bna-ui` | yarn |
+| `pnpm dlx bna-ui` | pnpm |
+| `bunx bna-ui` | bun |
+
+You can always override detection by passing `--npm`, `--yarn`, `--pnpm`, or `--bun` to any command.
+
+<Tip>
+  Use `--dry-run` with `bna-ui add` to preview which components and packages would be installed without making any changes to your project.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Step-by-step guide to your first BNA UI app from scratch
+  </Card>
+  <Card title="Components" icon="puzzle-piece" href="/components/button">
+    Browse the full component library with usage examples
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/cli/init">
+    All flags and options for `bna-ui init` and `bna-ui add`
+  </Card>
+  <Card title="Theming" icon="palette" href="/theming/overview">
+    Customize colors and dark mode across your components
+  </Card>
+</CardGroup>

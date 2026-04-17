@@ -1,0 +1,182 @@
+---
+title: "Radio — mutually exclusive option selection"
+description: "A radio group and individual radio button for selecting one option from a set, with vertical and horizontal orientations, disabled options, and custom styling."
+---
+
+The `RadioGroup` component renders a list of `RadioButton` items where only one can be selected at a time. Pass an array of `RadioOption` objects and a controlled `value` string. Selecting an option fires `onValueChange` with that option's value.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add radio
+    ```
+  </Step>
+  <Step title="File copied">
+    The CLI copies `components/ui/radio.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { RadioGroup, RadioButton } from '@/components/ui/radio';
+import type { RadioOption } from '@/components/ui/radio';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { RadioGroup } from '@/components/ui/radio';
+
+const options = [
+  { label: 'Free', value: 'free' },
+  { label: 'Pro', value: 'pro' },
+  { label: 'Enterprise', value: 'enterprise' },
+];
+
+export default function Example() {
+  const [plan, setPlan] = useState('free');
+
+  return (
+    <RadioGroup
+      options={options}
+      value={plan}
+      onValueChange={setPlan}
+    />
+  );
+}
+```
+
+## Horizontal layout
+
+```tsx
+<RadioGroup
+  options={options}
+  value={plan}
+  onValueChange={setPlan}
+  orientation="horizontal"
+/>
+```
+
+## Disabled options
+
+Disable the entire group or individual options.
+
+```tsx
+// Disable entire group
+<RadioGroup options={options} value={plan} onValueChange={setPlan} disabled />
+
+// Disable individual options
+const options = [
+  { label: 'Available', value: 'a' },
+  { label: 'Unavailable', value: 'b', disabled: true },
+];
+```
+
+## Single radio button
+
+Use `RadioButton` when you need to render a standalone option outside a group.
+
+```tsx
+import { RadioButton } from '@/components/ui/radio';
+
+<RadioButton
+  option={{ label: 'Yes, notify me', value: 'notify' }}
+  selected={notifyMe}
+  onPress={() => setNotifyMe(!notifyMe)}
+/>
+```
+
+## Form integration
+
+```tsx
+const [size, setSize] = useState('');
+const [error, setError] = useState('');
+
+const handleSubmit = () => {
+  if (!size) {
+    setError('Please select a size');
+    return;
+  }
+  // proceed
+};
+```
+
+## Props
+
+### RadioGroup
+
+<ParamField path="options" type="RadioOption[]" required>
+  Array of option objects to render. Each option has `label`, `value`, and an optional `disabled` flag.
+</ParamField>
+
+<ParamField path="value" type="string">
+  The currently selected option value.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: string) => void">
+  Callback fired when the user selects an option. Receives the option's `value` string.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Disables all options in the group. Defaults to `false`.
+</ParamField>
+
+<ParamField path="orientation" type="'vertical' | 'horizontal'">
+  Layout direction for the radio buttons. Defaults to `'vertical'`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Style applied to the group container.
+</ParamField>
+
+<ParamField path="optionStyle" type="ViewStyle">
+  Style applied to each individual radio button container.
+</ParamField>
+
+<ParamField path="labelStyle" type="TextStyle">
+  Style applied to each option label.
+</ParamField>
+
+### RadioOption
+
+<ParamField path="label" type="string" required>
+  Display text for the option.
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  Unique string identifier for the option.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Disables this specific option independently of the group. Defaults to `false`.
+</ParamField>
+
+### RadioButton
+
+<ParamField path="option" type="RadioOption" required>
+  The option data (`label`, `value`, optional `disabled`).
+</ParamField>
+
+<ParamField path="selected" type="boolean" required>
+  Whether this button is currently selected.
+</ParamField>
+
+<ParamField path="onPress" type="() => void" required>
+  Callback fired when the button is pressed.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Disables this button. Also applies the `option.disabled` flag. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Style applied to the button's touchable container.
+</ParamField>
+
+<ParamField path="labelStyle" type="TextStyle">
+  Style applied to the option label text.
+</ParamField>

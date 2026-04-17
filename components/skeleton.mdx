@@ -1,0 +1,180 @@
+---
+title: "Skeleton — animated content placeholder"
+description: "An animated shimmer placeholder built with react-native-reanimated that prevents layout shift while data is loading, with configurable size and shape."
+---
+
+The `Skeleton` component renders a muted rectangle with a smooth opacity pulse animation powered by `react-native-reanimated`. Use it to fill the space that real content will occupy once it loads, giving users a sense of the layout before data arrives. Multiple `Skeleton` elements can be composed to mimic complex screens like profile pages, card lists, or feed items.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add skeleton
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Skeleton } from '@/components/ui/skeleton';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+
+export default function Example() {
+  return <Skeleton width={200} height={20} />;
+}
+```
+
+## Sizes
+
+Control size through `width` and `height`. Width accepts both numbers and percentage strings.
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+import { View } from 'react-native';
+
+export default function SkeletonSizes() {
+  return (
+    <View style={{ gap: 12 }}>
+      <Skeleton width="100%" height={16} />
+      <Skeleton width="80%" height={16} />
+      <Skeleton width="60%" height={16} />
+      <Skeleton width={120} height={120} />
+    </View>
+  );
+}
+```
+
+## Shapes
+
+The `variant` prop controls the border radius:
+
+<Tabs>
+  <Tab title="Default (pill)">
+    ```tsx
+    <Skeleton width={200} height={20} variant="default" />
+    ```
+    Uses `CORNERS` — a fully round radius, suitable for text-line placeholders.
+  </Tab>
+  <Tab title="Rounded">
+    ```tsx
+    <Skeleton width={200} height={120} variant="rounded" />
+    ```
+    Uses `BORDER_RADIUS` — a moderate radius, suitable for card and image placeholders.
+  </Tab>
+</Tabs>
+
+## Building a skeleton screen
+
+Compose multiple `Skeleton` elements to match the shape of the real content. Conditionally swap them out once data is available:
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+import { View } from 'react-native';
+
+function ProfileSkeleton() {
+  return (
+    <View style={{ padding: 16, gap: 16 }}>
+      {/* Avatar */}
+      <Skeleton width={64} height={64} style={{ borderRadius: 32 }} />
+
+      {/* Name and username */}
+      <View style={{ gap: 8 }}>
+        <Skeleton width={160} height={20} />
+        <Skeleton width={100} height={14} />
+      </View>
+
+      {/* Bio lines */}
+      <View style={{ gap: 6 }}>
+        <Skeleton width="100%" height={14} />
+        <Skeleton width="90%" height={14} />
+        <Skeleton width="70%" height={14} />
+      </View>
+    </View>
+  );
+}
+
+export default function ProfileScreen({ user }: { user: User | null }) {
+  if (!user) return <ProfileSkeleton />;
+  return <ProfileContent user={user} />;
+}
+```
+
+## Card skeleton
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+import { View } from 'react-native';
+
+export default function CardSkeleton() {
+  return (
+    <View style={{ borderRadius: 12, overflow: 'hidden', gap: 12, padding: 16 }}>
+      {/* Cover image */}
+      <Skeleton width="100%" height={180} variant="rounded" />
+
+      {/* Title */}
+      <Skeleton width="75%" height={20} />
+
+      {/* Description lines */}
+      <View style={{ gap: 8 }}>
+        <Skeleton width="100%" height={14} />
+        <Skeleton width="85%" height={14} />
+      </View>
+    </View>
+  );
+}
+```
+
+## List skeleton
+
+Repeat a row skeleton to fake a list:
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+import { View } from 'react-native';
+
+function ListRowSkeleton() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
+      <Skeleton width={40} height={40} style={{ borderRadius: 20 }} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <Skeleton width="60%" height={14} />
+        <Skeleton width="40%" height={12} />
+      </View>
+    </View>
+  );
+}
+
+export default function ListSkeleton() {
+  return (
+    <View>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <ListRowSkeleton key={i} />
+      ))}
+    </View>
+  );
+}
+```
+
+## Props
+
+<ParamField path="width" type="number | string">
+  Width of the skeleton. Accepts a number (dp) or a percentage string like `'100%'`. Defaults to `'100%'`.
+</ParamField>
+
+<ParamField path="height" type="number">
+  Height of the skeleton in dp. Defaults to `100`.
+</ParamField>
+
+<ParamField path="variant" type="'default' | 'rounded'">
+  Controls the border radius. `'default'` uses `CORNERS` (pill shape); `'rounded'` uses `BORDER_RADIUS` (moderate rounding). Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the animated view. Use this to override `borderRadius` for custom shapes like circles.
+</ParamField>

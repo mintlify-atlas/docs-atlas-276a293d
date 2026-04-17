@@ -1,0 +1,203 @@
+{
+  "projectType": "frontend",
+  "projectName": "BNA UI",
+  "projectDescription": "A CLI tool and Expo React Native UI component library that lets you scaffold new apps and add beautiful, customizable components with built-in theming and TypeScript support.",
+  "theme": "willow",
+  "primaryColor": "#848c8c",
+  "lightColor": "#141415",
+  "darkColor": "#e5e5e5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "CLI Commands",
+            "pages": [
+              "cli/init",
+              "cli/add",
+              "cli/convex"
+            ]
+          },
+          {
+            "group": "Theming",
+            "pages": [
+              "theming/overview",
+              "theming/colors",
+              "theming/dark-mode"
+            ]
+          },
+          {
+            "group": "Hooks",
+            "pages": [
+              "hooks/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Components",
+        "groups": [
+          {
+            "group": "Layout & Primitives",
+            "pages": [
+              "components/view",
+              "components/text",
+              "components/scroll-view",
+              "components/separator",
+              "components/card"
+            ]
+          },
+          {
+            "group": "Inputs & Forms",
+            "pages": [
+              "components/button",
+              "components/input",
+              "components/input-otp",
+              "components/checkbox",
+              "components/radio",
+              "components/switch",
+              "components/toggle",
+              "components/picker",
+              "components/combobox",
+              "components/searchbar",
+              "components/color-picker",
+              "components/date-picker",
+              "components/file-picker",
+              "components/media-picker"
+            ]
+          },
+          {
+            "group": "Display & Feedback",
+            "pages": [
+              "components/badge",
+              "components/avatar",
+              "components/icon",
+              "components/image",
+              "components/spinner",
+              "components/skeleton",
+              "components/progress",
+              "components/toast",
+              "components/alert",
+              "components/alert-dialog"
+            ]
+          },
+          {
+            "group": "Overlays & Navigation",
+            "pages": [
+              "components/sheet",
+              "components/bottom-sheet",
+              "components/popover",
+              "components/tabs",
+              "components/accordion",
+              "components/collapsible",
+              "components/action-sheet"
+            ]
+          },
+          {
+            "group": "Media & Rich Content",
+            "pages": [
+              "components/video",
+              "components/camera",
+              "components/camera-preview",
+              "components/audio-player",
+              "components/audio-recorder",
+              "components/audio-waveform",
+              "components/gallery",
+              "components/carousel"
+            ]
+          },
+          {
+            "group": "Charts",
+            "pages": [
+              "components/charts/overview",
+              "components/charts/line-chart",
+              "components/charts/bar-chart",
+              "components/charts/pie-chart",
+              "components/charts/area-chart"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "50+ pre-built Expo/React Native UI components",
+    "CLI tool for scaffolding projects and adding components",
+    "Built-in light/dark mode theming system",
+    "TypeScript-first with full IntelliSense support",
+    "19 chart types including line, bar, pie, and area charts",
+    "Media components for camera, audio, and video",
+    "Convex backend integration for full-stack apps",
+    "React Native Reanimated animations",
+    "Cross-platform: iOS, Android, and Web"
+  ],
+  "publicApiSurface": [
+    "npx bna-ui init [project-name]",
+    "npx bna-ui add [components...]",
+    "npx bna-ui convex [project-name]",
+    "Button",
+    "Input",
+    "InputOtp",
+    "Card",
+    "Badge",
+    "Avatar",
+    "Checkbox",
+    "Radio",
+    "Switch",
+    "Toggle",
+    "Picker",
+    "Combobox",
+    "Searchbar",
+    "ColorPicker",
+    "DatePicker",
+    "FilePicker",
+    "MediaPicker",
+    "Sheet",
+    "BottomSheet",
+    "Popover",
+    "Tabs",
+    "Accordion",
+    "Collapsible",
+    "ActionSheet",
+    "Toast",
+    "Alert",
+    "AlertDialog",
+    "Spinner",
+    "Skeleton",
+    "Progress",
+    "Video",
+    "Camera",
+    "AudioPlayer",
+    "AudioRecorder",
+    "AudioWaveform",
+    "Gallery",
+    "Carousel",
+    "Icon",
+    "Image",
+    "Text",
+    "View",
+    "ScrollView",
+    "Separator",
+    "useColor",
+    "useColorScheme",
+    "useModeToggle",
+    "useKeyboardHeight",
+    "LineChart",
+    "BarChart",
+    "PieChart",
+    "AreaChart",
+    "BarChart",
+    "ScatterChart",
+    "RadarChart",
+    "HeatmapChart"
+  ]
+}

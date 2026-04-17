@@ -1,0 +1,241 @@
+---
+title: "Sheet — slide-up modal panel overlay"
+description: "A modal panel that slides in from the left or right edge, built on React Native's Modal with Reanimated transitions and an automatic close button."
+---
+
+`Sheet` is a side-panel overlay that animates in from the left or right edge of the screen. It is commonly used for navigation drawers, filter panels, and detail views that need to coexist with the current screen context. The panel renders inside a full-screen `Modal`, dims the background, and closes when the user taps the backdrop or the built-in close button.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    Run the following command in your project root:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add sheet
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add sheet
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add sheet
+    ```
+
+    ```bash bun
+    bunx bna-ui add sheet
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/sheet.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
+```
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
+import { Text } from '@/components/ui/text';
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger>Open sheet</SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Panel title</SheetTitle>
+          <SheetDescription>
+            Supporting description for the panel content.
+          </SheetDescription>
+        </SheetHeader>
+        <Text>Place your content here.</Text>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+## Props
+
+### Sheet
+
+<ParamField path="open" type="boolean" required>
+  Controls whether the sheet is visible. Manage this with `useState`.
+</ParamField>
+
+<ParamField path="onOpenChange" type="(open: boolean) => void" required>
+  Called when the sheet requests to open or close — for example, when the user taps the backdrop or the close button.
+</ParamField>
+
+<ParamField path="side" type="'left' | 'right'">
+  The edge from which the panel slides in. Defaults to `'right'`.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Expects `SheetTrigger` and `SheetContent` as children.
+</ParamField>
+
+### SheetContent
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content rendered inside the panel. Accepts `SheetHeader` and any other components.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the panel container.
+</ParamField>
+
+### SheetTrigger
+
+<ParamField path="children" type="React.ReactNode" required>
+  The element that opens the sheet on press. Renders as a `Button` by default.
+</ParamField>
+
+<ParamField path="asChild" type="boolean">
+  When `true`, clones the child element and injects the `onPress` handler instead of wrapping it in a `Button`.
+</ParamField>
+
+### SheetHeader
+
+<ParamField path="children" type="React.ReactNode" required>
+  Header content, typically `SheetTitle` and `SheetDescription`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles for the header container.
+</ParamField>
+
+### SheetTitle
+
+<ParamField path="children" type="React.ReactNode" required>
+  Title text rendered with the `title` text variant.
+</ParamField>
+
+### SheetDescription
+
+<ParamField path="children" type="React.ReactNode" required>
+  Descriptive text rendered in the muted foreground color.
+</ParamField>
+
+## Examples
+
+### Left-side sheet
+
+```tsx
+import { useState } from 'react';
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+
+export default function LeftSheet() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen} side="left">
+      <SheetTrigger>Open nav</SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Navigation</SheetTitle>
+        </SheetHeader>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+### Using asChild to wrap a custom trigger
+
+```tsx
+import { useState } from 'react';
+import { Pressable } from 'react-native';
+import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetHeader } from '@/components/ui/sheet';
+
+export default function CustomTriggerSheet() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Pressable>
+          {/* your custom trigger UI */}
+        </Pressable>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Filters</SheetTitle>
+        </SheetHeader>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+### Sheet with a form
+
+```tsx
+import { useState } from 'react';
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Text } from '@/components/ui/text';
+import { View } from '@/components/ui/view';
+
+export default function FormSheet() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger>Edit profile</SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Edit profile</SheetTitle>
+        </SheetHeader>
+        <View style={{ padding: 16, gap: 12 }}>
+          <Text>Name</Text>
+          {/* Add Input components here */}
+          <Text>Email</Text>
+        </View>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+## Dependencies
+
+`Sheet` depends on `react-native-reanimated` (for the slide animation) and `lucide-react-native` (for the close icon). It also uses the BNA UI `Button`, `Text`, `View` components and the `useColor` hook.

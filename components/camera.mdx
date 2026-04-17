@@ -1,0 +1,190 @@
+---
+title: "Camera — full camera capture interface"
+description: "A full-featured Expo camera with photo and video capture, zoom gestures, torch control, timer, grid overlay, and aspect ratio switching via expo-camera."
+---
+
+The `Camera` component renders a complete, production-ready capture interface on top of `expo-camera`. It handles permission requests internally and falls back to a permission prompt UI if access has not been granted. When permissions are available it exposes controls for switching between front and back cameras, toggling the torch, selecting a countdown timer, changing the aspect ratio, pinch-to-zoom, and switching between photo and video modes.
+
+<Warning>
+  Camera access must be declared in your app manifest before the component can request permissions at runtime.
+
+  **iOS** — add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to `Info.plist` (or the `ios.infoPlist` key in `app.json`).
+
+  **Android** — add `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` to `AndroidManifest.xml` (or the `android.permissions` array in `app.json`).
+</Warning>
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add camera
+    ```
+  </Step>
+  <Step title="Add permissions to app.json">
+    ```json
+    {
+      "expo": {
+        "plugins": [
+          [
+            "expo-camera",
+            {
+              "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera.",
+              "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
+            }
+          ]
+        ]
+      }
+    }
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Camera } from '@/components/ui/camera';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { Camera } from '@/components/ui/camera';
+
+export default function Example() {
+  return (
+    <Camera
+      onCapture={({ uri, type }) => console.log('captured', type, uri)}
+      onClose={() => console.log('closed')}
+    />
+  );
+}
+```
+
+## Photo-only mode
+
+Disable video recording to show only the photo shutter button.
+
+```tsx
+<Camera
+  enableVideo={false}
+  onCapture={({ uri }) => console.log('photo:', uri)}
+  onClose={() => {}}
+/>
+```
+
+## Video recording
+
+When `enableVideo` is `true` (the default), the user can toggle between photo and video modes. `onVideoCapture` receives the recorded file URI.
+
+```tsx
+<Camera
+  enableVideo
+  maxVideoDuration={30}
+  onCapture={({ uri }) => handlePhoto(uri)}
+  onVideoCapture={({ uri }) => handleVideo(uri)}
+  onClose={() => {}}
+/>
+```
+
+## Starting with the front camera
+
+```tsx
+<Camera
+  facing="front"
+  onCapture={({ uri }) => handleCapture(uri)}
+  onClose={() => {}}
+/>
+```
+
+## Custom timer options
+
+```tsx
+<Camera
+  timerOptions={[0, 5, 10, 15]}
+  onCapture={({ uri }) => handleCapture(uri)}
+  onClose={() => {}}
+/>
+```
+
+## Imperative ref
+
+The `CameraRef` exposes methods to drive the camera programmatically from a parent component.
+
+```tsx
+import { useRef } from 'react';
+import { Camera, CameraRef } from '@/components/ui/camera';
+import { Button } from '@/components/ui/button';
+
+export default function Example() {
+  const cameraRef = useRef<CameraRef>(null);
+
+  return (
+    <>
+      <Camera ref={cameraRef} onCapture={({ uri }) => handleCapture(uri)} onClose={() => {}} />
+      <Button onPress={() => cameraRef.current?.takePicture()}>Capture</Button>
+      <Button onPress={() => cameraRef.current?.switchCamera()}>Flip</Button>
+    </>
+  );
+}
+```
+
+## Props
+
+<ParamField path="facing" type="'back' | 'front'">
+  Which camera to open on mount. Defaults to `'back'`.
+</ParamField>
+
+<ParamField path="enableTorch" type="boolean">
+  Show the torch toggle button (back camera only). Defaults to `true`.
+</ParamField>
+
+<ParamField path="showControls" type="boolean">
+  Render the built-in control overlay (capture button, flip, torch, settings). Defaults to `true`.
+</ParamField>
+
+<ParamField path="enableVideo" type="boolean">
+  Allow the user to switch to video recording mode. Defaults to `true`.
+</ParamField>
+
+<ParamField path="maxVideoDuration" type="number">
+  Maximum video recording length in seconds. Recording stops automatically when reached. Defaults to `60`.
+</ParamField>
+
+<ParamField path="timerOptions" type="number[]">
+  Array of countdown durations (in seconds) available in the settings panel. `0` means no delay. Defaults to `[0, 3, 10]`.
+</ParamField>
+
+<ParamField path="onCapture" type="(result: CaptureSuccess) => void">
+  Called after a photo is taken. `CaptureSuccess` contains `type: 'picture'`, `uri: string`, and `cameraHeight: number`.
+</ParamField>
+
+<ParamField path="onVideoCapture" type="(result: CaptureSuccess) => void">
+  Called after a video recording stops. `CaptureSuccess` contains `type: 'video'`, `uri: string`, and `cameraHeight: number`.
+</ParamField>
+
+<ParamField path="onClose" type="() => void">
+  Called when the user taps the close button. Render a close button by passing this prop — it is hidden when omitted.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outermost container.
+</ParamField>
+
+## Ref methods (`CameraRef`)
+
+| Method | Description |
+|---|---|
+| `switchCamera()` | Toggle between front and back cameras. |
+| `toggleTorch()` | Turn the torch on or off. |
+| `takePicture()` | Programmatically capture a photo. |
+| `startRecording()` | Begin video recording. |
+| `stopRecording()` | End the current video recording. |
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-camera` | Camera view and capture APIs |
+| `lucide-react-native` | Control icons |
+| `react-native-gesture-handler` | Pinch-to-zoom and double-tap gestures |
+| `react-native-reanimated` | Animated zoom indicator and settings panel |

@@ -1,0 +1,255 @@
+---
+title: "Accordion — expandable collapsible sections"
+description: "A vertically stacked set of headings that each reveal a content section, supporting single or multiple open items and optional always-open enforcement."
+---
+
+`Accordion` renders a list of expandable sections. Each item has a touchable trigger that toggles its content area. You choose between `type="single"` (only one item open at a time) and `type="multiple"` (any number can be open simultaneously). In `single` mode you can also set `collapsible` to allow the currently open item to be closed again. All state management is built in, but the component also accepts a controlled `value` and `onValueChange` pair for external state.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add accordion
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add accordion
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add accordion
+    ```
+
+    ```bash bun
+    bunx bna-ui add accordion
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/accordion.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from '@/components/ui/accordion';
+```
+
+## Usage
+
+```tsx
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from '@/components/ui/accordion';
+import { Text } from '@/components/ui/text';
+
+export default function Example() {
+  return (
+    <Accordion type="single" collapsible defaultValue="item-1">
+      <AccordionItem value="item-1">
+        <AccordionTrigger>What is BNA UI?</AccordionTrigger>
+        <AccordionContent>
+          <Text>
+            BNA UI is a component library for React Native with a cohesive
+            design system built on top of the platform primitives.
+          </Text>
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="item-2">
+        <AccordionTrigger>Is it free to use?</AccordionTrigger>
+        <AccordionContent>
+          <Text>Yes, it is open source and free to use in any project.</Text>
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="item-3">
+        <AccordionTrigger>Does it support dark mode?</AccordionTrigger>
+        <AccordionContent>
+          <Text>
+            Yes. All components respect the active theme via the useColor hook.
+          </Text>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+## Props
+
+### Accordion
+
+<ParamField path="type" type="'single' | 'multiple'" required>
+  Determines how many items can be open simultaneously. `'single'` allows at most one; `'multiple'` allows any number.
+</ParamField>
+
+<ParamField path="defaultValue" type="string | string[]">
+  The item value (or array of values for `type="multiple"`) open on first render in uncontrolled mode.
+</ParamField>
+
+<ParamField path="value" type="string | string[]">
+  Controlled open value. Supply `onValueChange` alongside this prop.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: string | string[]) => void">
+  Called whenever the open state changes. Receives a `string` for `type="single"` and `string[]` for `type="multiple"`.
+</ParamField>
+
+<ParamField path="collapsible" type="boolean">
+  Only applicable when `type="single"`. When `true`, the user can collapse the currently open item by pressing its trigger again. Defaults to `false`.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  One or more `AccordionItem` components.
+</ParamField>
+
+### AccordionItem
+
+<ParamField path="value" type="string" required>
+  Unique identifier for this item. Used to track open state in the parent `Accordion`.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Expects `AccordionTrigger` and `AccordionContent`.
+</ParamField>
+
+### AccordionTrigger
+
+<ParamField path="children" type="React.ReactNode" required>
+  The heading text or content shown in the touchable row. Rendered with the `subtitle` text variant, followed by a rotating chevron icon.
+</ParamField>
+
+### AccordionContent
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content shown when the item is open.
+</ParamField>
+
+<ParamField path="style" type="object">
+  Additional styles for the content container.
+</ParamField>
+
+## Examples
+
+### Single mode (collapsible)
+
+```tsx
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from '@/components/ui/accordion';
+import { Text } from '@/components/ui/text';
+
+export default function SingleAccordion() {
+  return (
+    <Accordion type="single" collapsible>
+      <AccordionItem value="faq-1">
+        <AccordionTrigger>How do I install?</AccordionTrigger>
+        <AccordionContent>
+          <Text>Run npx bna-ui add [component-name] in your project root.</Text>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="faq-2">
+        <AccordionTrigger>What are the peer dependencies?</AccordionTrigger>
+        <AccordionContent>
+          <Text>Each component lists its dependencies in the docs.</Text>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+### Multiple mode
+
+```tsx
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from '@/components/ui/accordion';
+import { Text } from '@/components/ui/text';
+
+export default function MultipleAccordion() {
+  return (
+    <Accordion type="multiple" defaultValue={['section-1', 'section-2']}>
+      <AccordionItem value="section-1">
+        <AccordionTrigger>Section one</AccordionTrigger>
+        <AccordionContent>
+          <Text>Content for section one.</Text>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="section-2">
+        <AccordionTrigger>Section two</AccordionTrigger>
+        <AccordionContent>
+          <Text>Content for section two.</Text>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="section-3">
+        <AccordionTrigger>Section three</AccordionTrigger>
+        <AccordionContent>
+          <Text>Content for section three.</Text>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+### Controlled accordion
+
+```tsx
+import { useState } from 'react';
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from '@/components/ui/accordion';
+import { Text } from '@/components/ui/text';
+
+export default function ControlledAccordion() {
+  const [openItem, setOpenItem] = useState<string>('');
+
+  return (
+    <Accordion type="single" collapsible value={openItem} onValueChange={(v) => setOpenItem(v as string)}>
+      <AccordionItem value="a">
+        <AccordionTrigger>Item A</AccordionTrigger>
+        <AccordionContent>
+          <Text>Content A.</Text>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="b">
+        <AccordionTrigger>Item B</AccordionTrigger>
+        <AccordionContent>
+          <Text>Content B.</Text>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+<Note>
+  In `type="single"` mode, `onValueChange` receives a `string`. In `type="multiple"` mode it receives a `string[]`. Cast accordingly when using controlled state.
+</Note>
+
+## Dependencies
+
+`Accordion` depends on `lucide-react-native` for the chevron icon and uses BNA UI's `Text`, `View`, and `Icon` components.

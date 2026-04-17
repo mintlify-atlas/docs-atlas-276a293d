@@ -1,0 +1,223 @@
+---
+title: "Image — themed image with loading state"
+description: "A themed wrapper around expo-image with built-in loading indicator, error fallback, border-radius variants, and support for responsive sizing."
+---
+
+The `Image` component extends `expo-image` with loading state management and error handling out of the box. While the image is fetching, an `ActivityIndicator` is shown in the same space. If the request fails, a configurable error message is displayed instead. Three border-radius variants — `default`, `rounded`, and `circle` — cover the most common visual treatments.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add image
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Image } from '@/components/ui/image';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+The image component requires `expo-image`.
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install expo-image
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add expo-image
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add expo-image
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add expo-image
+    ```
+  </Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { Image } from '@/components/ui/image';
+
+export default function Example() {
+  return (
+    <Image
+      source={{ uri: 'https://example.com/photo.jpg' }}
+      width={320}
+      height={200}
+    />
+  );
+}
+```
+
+## Border-radius variants
+
+<Tabs>
+  <Tab title="Rounded (default)">
+    ```tsx
+    <Image
+      source={{ uri: 'https://example.com/photo.jpg' }}
+      variant="rounded"
+      width={320}
+      height={200}
+    />
+    ```
+  </Tab>
+  <Tab title="Circle">
+    ```tsx
+    <Image
+      source={{ uri: 'https://example.com/photo.jpg' }}
+      variant="circle"
+      width={80}
+      height={80}
+    />
+    ```
+  </Tab>
+  <Tab title="None">
+    ```tsx
+    <Image
+      source={{ uri: 'https://example.com/photo.jpg' }}
+      variant="default"
+      width={320}
+      height={200}
+    />
+    ```
+  </Tab>
+</Tabs>
+
+## Content fit modes
+
+`contentFit` is forwarded directly to `expo-image`. Use it to control how the image fills its container:
+
+```tsx
+import { Image } from '@/components/ui/image';
+import { View } from 'react-native';
+
+export default function ContentFitModes() {
+  return (
+    <View style={{ gap: 12 }}>
+      <Image source={{ uri: 'https://example.com/photo.jpg' }} contentFit="cover" width={320} height={160} />
+      <Image source={{ uri: 'https://example.com/photo.jpg' }} contentFit="contain" width={320} height={160} />
+      <Image source={{ uri: 'https://example.com/photo.jpg' }} contentFit="fill" width={320} height={160} />
+    </View>
+  );
+}
+```
+
+## Loading indicator
+
+A loading spinner is shown automatically while the image is fetching. You can customize or disable it:
+
+```tsx
+<Image
+  source={{ uri: 'https://example.com/large-photo.jpg' }}
+  width={320}
+  height={200}
+  showLoadingIndicator={true}
+  loadingIndicatorSize="large"
+  loadingIndicatorColor="#007AFF"
+/>
+```
+
+## Error fallback
+
+When the image fails to load, an error message replaces it:
+
+```tsx
+<Image
+  source={{ uri: 'https://example.com/broken.jpg' }}
+  width={320}
+  height={200}
+  showErrorFallback={true}
+  errorFallbackText="Could not load image"
+/>
+```
+
+## Responsive sizing
+
+Use `aspectRatio` to let the image fill the container width while maintaining proportions:
+
+```tsx
+import { Image } from '@/components/ui/image';
+
+export default function ResponsiveImage() {
+  return (
+    <Image
+      source={{ uri: 'https://example.com/photo.jpg' }}
+      aspectRatio={16 / 9}
+      width="100%"
+    />
+  );
+}
+```
+
+## Props
+
+<ParamField path="source" type="ImageSource" required>
+  The image source. Accepts any value supported by `expo-image`: a URI object, local `require()`, or an asset reference.
+</ParamField>
+
+<ParamField path="variant" type="'default' | 'rounded' | 'circle'">
+  Controls the border radius. `'default'` applies no rounding, `'rounded'` uses the theme's `BORDER_RADIUS`, and `'circle'` uses `CORNERS` (a fully round value). Defaults to `'rounded'`.
+</ParamField>
+
+<ParamField path="width" type="number | string">
+  Width of the image container. Can be a number (dp) or a percentage string like `'100%'`.
+</ParamField>
+
+<ParamField path="height" type="number | string">
+  Height of the image container.
+</ParamField>
+
+<ParamField path="aspectRatio" type="number">
+  Aspect ratio of the container. Used instead of an explicit height when you want proportional sizing.
+</ParamField>
+
+<ParamField path="contentFit" type="string">
+  How the image is resized to fit its container. Forwarded to `expo-image`. Common values: `'cover'`, `'contain'`, `'fill'`. Defaults to `'cover'`.
+</ParamField>
+
+<ParamField path="showLoadingIndicator" type="boolean">
+  Show an `ActivityIndicator` while the image is loading. Defaults to `true`.
+</ParamField>
+
+<ParamField path="loadingIndicatorSize" type="'small' | 'large'">
+  Size of the loading indicator. Defaults to `'small'`.
+</ParamField>
+
+<ParamField path="loadingIndicatorColor" type="string">
+  Color of the loading indicator. Defaults to the theme's primary color.
+</ParamField>
+
+<ParamField path="showErrorFallback" type="boolean">
+  Show a text message when the image fails to load. Defaults to `true`.
+</ParamField>
+
+<ParamField path="errorFallbackText" type="string">
+  The message displayed in the error state. Defaults to `'Failed to load image'`.
+</ParamField>
+
+<ParamField path="transition" type="number">
+  Fade-in duration in milliseconds when the image finishes loading. Defaults to `200`.
+</ParamField>
+
+<ParamField path="style" type="ExpoImageProps['style']">
+  Additional styles applied to the `expo-image` element itself.
+</ParamField>
+
+<ParamField path="containerStyle" type="ViewStyle">
+  Additional styles applied to the outer container `View`.
+</ParamField>

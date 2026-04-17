@@ -1,0 +1,226 @@
+---
+title: "Spinner — animated loading indicator"
+description: "A multi-variant animated loading indicator with five styles, four sizes, three animation speeds, optional label, and a full-screen overlay export."
+---
+
+The `Spinner` component communicates that an operation is in progress. It ships five visual variants — the native `ActivityIndicator`, a rotating circle, a pulsing dot, a sequenced dots row, and animated bars — all driven by `react-native-reanimated`. Alongside `Spinner`, the module also exports `LoadingOverlay` for full-screen blocking states and `ButtonSpinner` for use inside buttons.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add spinner
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Spinner } from '@/components/ui/spinner';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install react-native-reanimated lucide-react-native
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add react-native-reanimated lucide-react-native
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add react-native-reanimated lucide-react-native
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add react-native-reanimated lucide-react-native
+    ```
+  </Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { Spinner } from '@/components/ui/spinner';
+
+export default function Example() {
+  return <Spinner />;
+}
+```
+
+## Variants
+
+<Tabs>
+  <Tab title="Default">
+    ```tsx
+    <Spinner variant="default" />
+    ```
+    Uses the native `ActivityIndicator`.
+  </Tab>
+  <Tab title="Circle">
+    ```tsx
+    <Spinner variant="circle" />
+    ```
+    A rotating `Loader2` icon from Lucide.
+  </Tab>
+  <Tab title="Dots">
+    ```tsx
+    <Spinner variant="dots" />
+    ```
+    Three dots that fade in sequence.
+  </Tab>
+  <Tab title="Pulse">
+    ```tsx
+    <Spinner variant="pulse" />
+    ```
+    A single circle that scales in and out.
+  </Tab>
+  <Tab title="Bars">
+    ```tsx
+    <Spinner variant="bars" />
+    ```
+    Four vertical bars that fade in sequence.
+  </Tab>
+</Tabs>
+
+## Sizes
+
+Four sizes are available. `sm` is recommended for use inside buttons or inline in text.
+
+```tsx
+import { Spinner } from '@/components/ui/spinner';
+import { View } from 'react-native';
+
+export default function SpinnerSizes() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
+      <Spinner size="sm" />
+      <Spinner size="default" />
+      <Spinner size="lg" />
+    </View>
+  );
+}
+```
+
+## With label
+
+```tsx
+<Spinner showLabel label="Uploading..." />
+```
+
+## Animation speed
+
+```tsx
+<Spinner speed="slow" />
+<Spinner speed="normal" />
+<Spinner speed="fast" />
+```
+
+## Inside a button
+
+Use `ButtonSpinner` for a pre-configured spinner that matches the button's foreground color:
+
+```tsx
+import { ButtonSpinner } from '@/components/ui/spinner';
+import { TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+
+export default function LoadingButton() {
+  const [loading, setLoading] = React.useState(false);
+
+  return (
+    <TouchableOpacity
+      onPress={() => setLoading(true)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#007AFF', padding: 12, borderRadius: 8 }}
+    >
+      {loading && <ButtonSpinner />}
+      <Text style={{ color: '#fff' }}>Save changes</Text>
+    </TouchableOpacity>
+  );
+}
+```
+
+## Full-screen overlay
+
+`LoadingOverlay` renders an animated backdrop with a centered spinner, blocking interaction while a long task runs:
+
+```tsx
+import { LoadingOverlay } from '@/components/ui/spinner';
+
+export default function ScreenWithOverlay() {
+  const [loading, setLoading] = React.useState(false);
+
+  return (
+    <>
+      {/* your screen content */}
+      <LoadingOverlay
+        visible={loading}
+        variant="circle"
+        label="Processing..."
+        showLabel
+        backdrop
+        backdropOpacity={0.6}
+      />
+    </>
+  );
+}
+```
+
+## Props
+
+### Spinner
+
+<ParamField path="variant" type="'default' | 'circle' | 'dots' | 'pulse' | 'bars'">
+  The animation style. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="size" type="'sm' | 'default' | 'lg' | 'icon'">
+  Controls the overall scale of the spinner. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="color" type="string">
+  Explicit color for the spinner. Defaults to the theme's text color.
+</ParamField>
+
+<ParamField path="speed" type="'slow' | 'normal' | 'fast'">
+  Animation duration. Maps to 1500 ms, 1000 ms, and 500 ms respectively. Defaults to `'normal'`.
+</ParamField>
+
+<ParamField path="label" type="string">
+  Text displayed below the spinner. Only shown when `showLabel` is `true` or `label` is provided.
+</ParamField>
+
+<ParamField path="showLabel" type="boolean">
+  Whether to display the label even when `label` is not set (renders `'Loading...'` as default). Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container.
+</ParamField>
+
+### LoadingOverlay
+
+Accepts all `Spinner` props plus:
+
+<ParamField path="visible" type="boolean" required>
+  Controls whether the overlay is displayed.
+</ParamField>
+
+<ParamField path="backdrop" type="boolean">
+  Whether to render a dimmed background behind the spinner card. Defaults to `true`.
+</ParamField>
+
+<ParamField path="backdropColor" type="string">
+  Custom backdrop color. Defaults to a semi-transparent version of the background color.
+</ParamField>
+
+<ParamField path="backdropOpacity" type="number">
+  Opacity of the backdrop, from 0 to 1. Defaults to `0.5`.
+</ParamField>

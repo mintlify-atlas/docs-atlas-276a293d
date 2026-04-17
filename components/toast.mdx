@@ -1,0 +1,254 @@
+---
+title: "Toast — dismissible notification messages"
+description: "Dynamic Island-style toasts with success, error, warning, and info variants, action buttons, swipe-to-dismiss, and animations via react-native-reanimated."
+---
+
+The `Toast` system is composed of a `ToastProvider` that wraps your app and a `useToast` hook that exposes trigger methods. Toasts appear from the top of the screen with a spring animation inspired by the iOS Dynamic Island. They auto-dismiss after a configurable duration and support swipe-to-dismiss gestures. Up to three toasts stack simultaneously (configurable via `maxToasts`).
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add toast
+    ```
+  </Step>
+  <Step title="Wrap your app with ToastProvider">
+    ```tsx
+    import { ToastProvider } from '@/components/ui/toast';
+
+    export default function RootLayout() {
+      return (
+        <ToastProvider>
+          {/* the rest of your app */}
+        </ToastProvider>
+      );
+    }
+    ```
+  </Step>
+  <Step title="Use the hook inside any child component">
+    ```tsx
+    import { useToast } from '@/components/ui/toast';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install react-native-reanimated react-native-gesture-handler lucide-react-native
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add react-native-reanimated react-native-gesture-handler lucide-react-native
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add react-native-reanimated react-native-gesture-handler lucide-react-native
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add react-native-reanimated react-native-gesture-handler lucide-react-native
+    ```
+  </Tab>
+</Tabs>
+
+## Basic usage
+
+```tsx
+import { useToast } from '@/components/ui/toast';
+import { Button } from '@/components/ui/button';
+
+export default function Example() {
+  const { toast } = useToast();
+
+  return (
+    <Button onPress={() => toast({ title: 'Saved', description: 'Your changes have been saved.' })}>
+      Save
+    </Button>
+  );
+}
+```
+
+## Variants
+
+The `useToast` hook exposes shorthand methods for each semantic variant:
+
+<Tabs>
+  <Tab title="Success">
+    ```tsx
+    const { success } = useToast();
+    success('Uploaded', 'Your file is ready.');
+    ```
+  </Tab>
+  <Tab title="Error">
+    ```tsx
+    const { error } = useToast();
+    error('Failed', 'Could not connect to the server.');
+    ```
+  </Tab>
+  <Tab title="Warning">
+    ```tsx
+    const { warning } = useToast();
+    warning('Low storage', 'Less than 500 MB remaining.');
+    ```
+  </Tab>
+  <Tab title="Info">
+    ```tsx
+    const { info } = useToast();
+    info('Update available', 'Version 2.1 is ready to install.');
+    ```
+  </Tab>
+</Tabs>
+
+All variants together:
+
+```tsx
+import { useToast } from '@/components/ui/toast';
+import { Button } from '@/components/ui/button';
+import { View } from 'react-native';
+
+export default function ToastVariants() {
+  const { success, error, warning, info } = useToast();
+
+  return (
+    <View style={{ gap: 12 }}>
+      <Button onPress={() => success('Profile updated', 'Your changes have been saved.')}>
+        Success
+      </Button>
+      <Button onPress={() => error('Upload failed', 'Check your connection and retry.')}>
+        Error
+      </Button>
+      <Button onPress={() => warning('Almost full', 'Your storage is at 90% capacity.')}>
+        Warning
+      </Button>
+      <Button onPress={() => info('New message', 'You have 3 unread messages.')}>
+        Info
+      </Button>
+    </View>
+  );
+}
+```
+
+## With action button
+
+Pass an `action` to the generic `toast()` call to include a tappable button inside the notification:
+
+```tsx
+import { useToast } from '@/components/ui/toast';
+
+export default function ToastWithAction() {
+  const { toast } = useToast();
+
+  const handleDelete = () => {
+    toast({
+      title: 'Message deleted',
+      description: 'This action cannot be undone.',
+      variant: 'error',
+      action: {
+        label: 'Undo',
+        onPress: () => {
+          /* restore the message */
+        },
+      },
+    });
+  };
+
+  return <Button onPress={handleDelete}>Delete message</Button>;
+}
+```
+
+## Custom duration
+
+The default auto-dismiss duration is 4000 ms. Override it per toast:
+
+```tsx
+toast({ title: 'Quick note', duration: 1500 });
+toast({ title: 'Important', description: 'Read carefully.', duration: 8000 });
+
+// Disable auto-dismiss entirely:
+toast({ title: 'Persistent', duration: 0 });
+```
+
+## Programmatic dismiss
+
+```tsx
+const { toast, dismiss, dismissAll } = useToast();
+
+const id = toast({ title: 'Processing…', duration: 0 });
+
+// Later, after the operation completes:
+dismiss(id);
+
+// Or clear all visible toasts:
+dismissAll();
+```
+
+## Props
+
+### ToastProvider
+
+<ParamField path="children" type="React.ReactNode" required>
+  Your app's component tree.
+</ParamField>
+
+<ParamField path="maxToasts" type="number">
+  Maximum number of toasts shown simultaneously. Oldest toasts are removed when the limit is exceeded. Defaults to `3`.
+</ParamField>
+
+### toast() options
+
+<ParamField path="title" type="string">
+  The bold headline shown at the top of the toast.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Supplementary text shown below the title.
+</ParamField>
+
+<ParamField path="variant" type="'default' | 'success' | 'error' | 'warning' | 'info'">
+  Controls the accent color and the icon. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="duration" type="number">
+  Auto-dismiss delay in milliseconds. Pass `0` to keep the toast until manually dismissed. Defaults to `4000`.
+</ParamField>
+
+<ParamField path="action" type="{ label: string; onPress: () => void }">
+  An optional action button rendered inside the toast.
+</ParamField>
+
+### useToast return value
+
+<ParamField path="toast" type="(options: ToastData) => void">
+  Show a fully customizable toast.
+</ParamField>
+
+<ParamField path="success" type="(title: string, description?: string) => void">
+  Shorthand for a success toast.
+</ParamField>
+
+<ParamField path="error" type="(title: string, description?: string) => void">
+  Shorthand for an error toast.
+</ParamField>
+
+<ParamField path="warning" type="(title: string, description?: string) => void">
+  Shorthand for a warning toast.
+</ParamField>
+
+<ParamField path="info" type="(title: string, description?: string) => void">
+  Shorthand for an info toast.
+</ParamField>
+
+<ParamField path="dismiss" type="(id: string) => void">
+  Manually dismiss a specific toast by its ID.
+</ParamField>
+
+<ParamField path="dismissAll" type="() => void">
+  Dismiss all currently visible toasts.
+</ParamField>

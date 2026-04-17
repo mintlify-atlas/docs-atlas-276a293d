@@ -1,0 +1,219 @@
+---
+title: "LineChart — time series and trend visualization"
+description: "Animated line chart for React Native with smooth bezier curves, optional gradient fill, y-axis labels, grid lines, and pan gesture interaction."
+---
+
+`LineChart` renders a smooth bezier curve over a sequence of `{ x, y }` data points. It measures its own container width so it always fills available space, and animates the line on mount using `react-native-reanimated`. An optional gradient fill and pan-gesture tooltip are available through the `config` prop.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add line-chart
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `react-native-svg`, `react-native-reanimated`, and `react-native-gesture-handler`, then copies `components/charts/line-chart.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { LineChart } from '@/components/charts/line-chart';
+```
+
+## Data format
+
+Each entry in the `data` array must have an `x` value (string or number used as the axis label) and a numeric `y` value. An optional `label` overrides the x value shown on the x-axis.
+
+```tsx
+const data = [
+  { x: 'Jan', y: 42 },
+  { x: 'Feb', y: 58 },
+  { x: 'Mar', y: 35 },
+  { x: 'Apr', y: 71 },
+  { x: 'May', y: 63 },
+];
+```
+
+## Basic usage
+
+```tsx
+import { LineChart } from '@/components/charts/line-chart';
+import { ChartContainer } from '@/components/charts/chart-container';
+
+const data = [
+  { x: 'Jan', y: 42 },
+  { x: 'Feb', y: 58 },
+  { x: 'Mar', y: 35 },
+  { x: 'Apr', y: 71 },
+  { x: 'May', y: 63 },
+  { x: 'Jun', y: 80 },
+];
+
+export default function Example() {
+  return (
+    <ChartContainer title="Monthly signups" description="Jan – Jun 2024">
+      <LineChart data={data} />
+    </ChartContainer>
+  );
+}
+```
+
+## Gradient fill
+
+Enable a gradient area beneath the line by passing `gradient: true` inside `config`.
+
+```tsx
+<LineChart
+  data={data}
+  config={{ gradient: true }}
+/>
+```
+
+## Interactive tooltip
+
+Pan gesture tracking is enabled with `interactive: true`. Touch along the chart to highlight the nearest data point.
+
+```tsx
+<LineChart
+  data={data}
+  config={{ interactive: true }}
+/>
+```
+
+## Custom height and animation
+
+```tsx
+<LineChart
+  data={data}
+  config={{
+    height: 280,
+    animated: true,
+    duration: 1200,
+  }}
+/>
+```
+
+## Without grid and labels
+
+Use a minimal configuration when embedding the chart inside a dense layout.
+
+```tsx
+<LineChart
+  data={data}
+  config={{
+    showGrid: false,
+    showLabels: false,
+    showYLabels: false,
+  }}
+/>
+```
+
+## Multiple series
+
+Render separate `LineChart` instances in an overlapping container, or stack them inside a `ChartContainer`, each with a distinct colour applied via the `style` prop and theme colours.
+
+```tsx
+import { useColor } from '@/hooks/useColor';
+
+export default function MultiSeries() {
+  const blue = useColor('blue');
+  const green = useColor('green');
+
+  const series1 = [
+    { x: 'Q1', y: 120 },
+    { x: 'Q2', y: 145 },
+    { x: 'Q3', y: 132 },
+    { x: 'Q4', y: 180 },
+  ];
+
+  const series2 = [
+    { x: 'Q1', y: 90 },
+    { x: 'Q2', y: 110 },
+    { x: 'Q3', y: 95 },
+    { x: 'Q4', y: 130 },
+  ];
+
+  return (
+    <ChartContainer title="Revenue vs target">
+      <LineChart data={series1} config={{ showLabels: false }} />
+      <LineChart data={series2} config={{ showGrid: false, showLabels: true }} />
+    </ChartContainer>
+  );
+}
+```
+
+<Tip>
+  When overlaying multiple series, disable the grid on all but the first chart to avoid visual noise, and only show x-axis labels on the bottom chart.
+</Tip>
+
+## Props
+
+`LineChart` accepts a `data` array, an optional `config` object, and an optional `style` for the outer `View`.
+
+<ParamField path="data" type="ChartDataPoint[]" required>
+  Array of data points to plot. Each item must have an `x` key (string or number) and a numeric `y` key. An optional `label` string overrides the x-axis tick text.
+</ParamField>
+
+<ParamField path="config" type="ChartConfig">
+  Configuration object. All fields are optional and have defaults.
+</ParamField>
+
+<ParamField path="config.height" type="number">
+  Total height of the chart in pixels. Defaults to `200`.
+</ParamField>
+
+<ParamField path="config.padding" type="number">
+  Uniform padding applied inside the SVG canvas. Defaults to `20`.
+</ParamField>
+
+<ParamField path="config.showGrid" type="boolean">
+  Render horizontal and vertical grid lines. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.showLabels" type="boolean">
+  Show x-axis tick labels below the chart. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.showYLabels" type="boolean">
+  Show formatted value labels on the y-axis. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.yLabelCount" type="number">
+  Number of evenly-spaced y-axis labels. Defaults to `5`.
+</ParamField>
+
+<ParamField path="config.yAxisWidth" type="number">
+  Reserved pixel width for y-axis labels. Defaults to `20`.
+</ParamField>
+
+<ParamField path="config.animated" type="boolean">
+  Animate the line drawing on mount. Defaults to `true`.
+</ParamField>
+
+<ParamField path="config.duration" type="number">
+  Duration of the entry animation in milliseconds. Defaults to `1000`.
+</ParamField>
+
+<ParamField path="config.gradient" type="boolean">
+  Fill the area below the line with a gradient from the primary colour. Defaults to `false`.
+</ParamField>
+
+<ParamField path="config.interactive" type="boolean">
+  Enable pan-gesture tracking to highlight nearby data points. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container `View`.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `react-native-svg` | SVG rendering for the line, grid, and labels |
+| `react-native-reanimated` | UI-thread animation for the line draw-on |
+| `react-native-gesture-handler` | Pan gesture for interactive tooltip |

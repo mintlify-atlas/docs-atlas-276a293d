@@ -1,122 +1,145 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "BNA UI",
+  "theme": "willow",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#848c8c",
+    "light": "#141415",
+    "dark": "#e5e5e5"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/85e6edbc-f5d9-4a28-afef-5c2f2fe4c455.png",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/ahmedbna/ui"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/ahmedbna/ui"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
+              "introduction",
               "quickstart",
-              "development"
+              "installation"
             ]
           },
           {
-            "group": "Customization",
+            "group": "CLI Commands",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "cli/init",
+              "cli/add",
+              "cli/convex"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Theming",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "theming/overview",
+              "theming/colors",
+              "theming/dark-mode"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Hooks",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "hooks/overview"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Components",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Layout & Primitives",
             "pages": [
-              "api-reference/introduction"
+              "components/view",
+              "components/text",
+              "components/scroll-view",
+              "components/separator",
+              "components/card"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Inputs & Forms",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "components/button",
+              "components/input",
+              "components/input-otp",
+              "components/checkbox",
+              "components/radio",
+              "components/switch",
+              "components/toggle",
+              "components/picker",
+              "components/combobox",
+              "components/searchbar",
+              "components/color-picker",
+              "components/date-picker",
+              "components/file-picker",
+              "components/media-picker"
+            ]
+          },
+          {
+            "group": "Display & Feedback",
+            "pages": [
+              "components/badge",
+              "components/avatar",
+              "components/icon",
+              "components/image",
+              "components/spinner",
+              "components/skeleton",
+              "components/progress",
+              "components/toast",
+              "components/alert",
+              "components/alert-dialog"
+            ]
+          },
+          {
+            "group": "Overlays & Navigation",
+            "pages": [
+              "components/sheet",
+              "components/bottom-sheet",
+              "components/popover",
+              "components/tabs",
+              "components/accordion",
+              "components/collapsible",
+              "components/action-sheet"
+            ]
+          },
+          {
+            "group": "Media & Rich Content",
+            "pages": [
+              "components/video",
+              "components/camera",
+              "components/camera-preview",
+              "components/audio-player",
+              "components/audio-recorder",
+              "components/audio-waveform",
+              "components/gallery",
+              "components/carousel"
+            ]
+          },
+          {
+            "group": "Charts",
+            "pages": [
+              "components/charts/overview",
+              "components/charts/line-chart",
+              "components/charts/bar-chart",
+              "components/charts/pie-chart",
+              "components/charts/area-chart"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

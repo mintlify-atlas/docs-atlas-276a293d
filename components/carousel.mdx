@@ -1,0 +1,250 @@
+---
+title: "Carousel — horizontal swipe image or content"
+description: "A horizontal swipe carousel with auto-play, dot indicators, blurred arrow buttons, custom item width, loop, and a ref API for programmatic slide control."
+---
+
+`Carousel` accepts any array of React nodes as `children` and renders them in a horizontally scrollable, snapping container. It ships with four sub-components — `CarouselItem`, `CarouselContent`, `CarouselIndicators`, and `CarouselArrow` — that you can use independently when you need full layout control. An imperative ref gives parent components programmatic access to navigate between slides.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add carousel
+    ```
+  </Step>
+  <Step title="Import the components">
+    ```tsx
+    import {
+      Carousel,
+      CarouselItem,
+      CarouselIndicators,
+      CarouselArrow,
+    } from '@/components/ui/carousel';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { Carousel, CarouselItem } from '@/components/ui/carousel';
+import { Text } from '@/components/ui/text';
+
+export default function Example() {
+  return (
+    <Carousel>
+      <CarouselItem>
+        <Text>Slide one</Text>
+      </CarouselItem>
+      <CarouselItem>
+        <Text>Slide two</Text>
+      </CarouselItem>
+      <CarouselItem>
+        <Text>Slide three</Text>
+      </CarouselItem>
+    </Carousel>
+  );
+}
+```
+
+## Image carousel
+
+```tsx
+import { Image } from 'expo-image';
+import { Carousel } from '@/components/ui/carousel';
+
+const slides = [
+  'https://picsum.photos/seed/10/800/400',
+  'https://picsum.photos/seed/11/800/400',
+  'https://picsum.photos/seed/12/800/400',
+];
+
+export default function ImageCarousel() {
+  return (
+    <Carousel autoPlay loop autoPlayInterval={4000}>
+      {slides.map((uri, i) => (
+        <Image
+          key={i}
+          source={{ uri }}
+          style={{ width: '100%', height: 200 }}
+          contentFit="cover"
+        />
+      ))}
+    </Carousel>
+  );
+}
+```
+
+## Auto-play and loop
+
+```tsx
+<Carousel autoPlay autoPlayInterval={3000} loop showIndicators>
+  {slides.map((slide, i) => (
+    <CarouselItem key={i}>{slide}</CarouselItem>
+  ))}
+</Carousel>
+```
+
+Auto-play pauses automatically when the user swipes. It resumes one second after the user lifts their finger.
+
+## With arrow navigation
+
+```tsx
+<Carousel showArrows showIndicators loop>
+  {slides.map((slide, i) => (
+    <CarouselItem key={i}>{slide}</CarouselItem>
+  ))}
+</Carousel>
+```
+
+Arrow buttons use `expo-blur`'s `BlurView` for a frosted-glass appearance and are automatically disabled at the first and last slide when `loop` is `false`.
+
+## Partial-width items
+
+Set `itemWidth` to show a peek of the next slide, signalling to the user that more content is available.
+
+```tsx
+<Carousel itemWidth={280} spacing={16} showIndicators={false}>
+  {cards.map((card, i) => (
+    <CarouselItem key={i}>
+      <Text>{card.title}</Text>
+    </CarouselItem>
+  ))}
+</Carousel>
+```
+
+## No indicators
+
+```tsx
+<Carousel showIndicators={false} showArrows>
+  {slides.map((slide, i) => (
+    <CarouselItem key={i}>{slide}</CarouselItem>
+  ))}
+</Carousel>
+```
+
+## Programmatic control
+
+Use a `ref` to navigate slides from outside the carousel — for example from an external Next/Previous button.
+
+```tsx
+import { useRef } from 'react';
+import { Carousel, CarouselRef } from '@/components/ui/carousel';
+import { Button } from '@/components/ui/button';
+
+export default function ControlledCarousel() {
+  const carouselRef = useRef<CarouselRef>(null);
+
+  return (
+    <>
+      <Carousel ref={carouselRef} showIndicators={false}>
+        {slides.map((slide, i) => (
+          <CarouselItem key={i}>{slide}</CarouselItem>
+        ))}
+      </Carousel>
+      <Button onPress={() => carouselRef.current?.goToPrevious()}>Previous</Button>
+      <Button onPress={() => carouselRef.current?.goToNext()}>Next</Button>
+      <Button onPress={() => carouselRef.current?.goToSlide(0)}>First slide</Button>
+    </>
+  );
+}
+```
+
+## Handling index changes
+
+```tsx
+<Carousel onIndexChange={(index) => console.log('active slide:', index)}>
+  {slides.map((slide, i) => (
+    <CarouselItem key={i}>{slide}</CarouselItem>
+  ))}
+</Carousel>
+```
+
+## Props (`Carousel`)
+
+<ParamField path="children" type="React.ReactNode[]" required>
+  Array of slide elements. Each element is rendered inside a fixed-width wrapper that matches `itemWidth` or the container width.
+</ParamField>
+
+<ParamField path="autoPlay" type="boolean">
+  Advance slides automatically on an interval. Defaults to `false`.
+</ParamField>
+
+<ParamField path="autoPlayInterval" type="number">
+  Milliseconds between automatic slide advances. Defaults to `3000`.
+</ParamField>
+
+<ParamField path="showIndicators" type="boolean">
+  Render dot indicators below the carousel. Each dot is tappable. Defaults to `true`.
+</ParamField>
+
+<ParamField path="showArrows" type="boolean">
+  Render left and right arrow buttons overlaid on the carousel. Defaults to `false`.
+</ParamField>
+
+<ParamField path="loop" type="boolean">
+  Wrap around from the last slide to the first (and vice versa) during auto-play and arrow navigation. Defaults to `false`.
+</ParamField>
+
+<ParamField path="itemWidth" type="number">
+  Fixed width for each slide in points. When set, slides do not snap to full container width and the next slide peeks in. Omit to use full-width paging.
+</ParamField>
+
+<ParamField path="spacing" type="number">
+  Horizontal padding around the scroll content and gap between items when `itemWidth` is set. Defaults to `0`.
+</ParamField>
+
+<ParamField path="onIndexChange" type="(index: number) => void">
+  Called with the new slide index after each navigation, debounced by 50 ms to avoid rapid-fire events.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outermost container.
+</ParamField>
+
+## Ref methods (`CarouselRef`)
+
+| Method | Description |
+|---|---|
+| `goToSlide(index)` | Navigate to a specific slide by zero-based index. |
+| `goToNext()` | Advance to the next slide. Wraps around if `loop` is `true`. |
+| `goToPrevious()` | Go back to the previous slide. Wraps around if `loop` is `true`. |
+| `getCurrentIndex()` | Return the current slide index. |
+
+## Sub-components
+
+### CarouselItem
+
+A pre-styled card container with a themed background, border, rounded corners, padding, and a minimum height of 200 points. Use it to wrap each slide's content.
+
+```tsx
+<CarouselItem style={{ minHeight: 300 }}>
+  <Text>Custom slide</Text>
+</CarouselItem>
+```
+
+### CarouselIndicators
+
+Renders a row of tappable dots. Use this standalone to position indicators wherever you like.
+
+```tsx
+<CarouselIndicators total={5} current={activeIndex} onPress={setActiveIndex} />
+```
+
+### CarouselArrow
+
+A single blurred arrow button. Use this standalone when you want arrows in a custom position.
+
+```tsx
+<CarouselArrow direction="left" onPress={goToPrevious} disabled={activeIndex === 0} />
+<CarouselArrow direction="right" onPress={goToNext} />
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-blur` | Frosted-glass effect on arrow buttons |
+| `lucide-react-native` | Chevron icons for arrows |
+| `react-native-gesture-handler` | Horizontal pan gesture recognition |

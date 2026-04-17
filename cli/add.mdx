@@ -1,0 +1,181 @@
+---
+title: "bna-ui add — install components into your project"
+description: "Add one or more BNA UI components to your Expo project, with automatic dependency resolution, conflict handling, and interactive selection."
+---
+
+The `add` command copies components from the BNA registry into your project's `components/ui` directory. It resolves registry dependencies automatically, installs any required npm packages, and handles file conflicts — so you get exactly what you need without manual wiring.
+
+Run this command from the root of a BNA or Expo project.
+
+## Usage
+
+```bash
+npx bna-ui add [components...] [options]
+```
+
+If you omit component names, an interactive checklist lets you pick from the full registry:
+
+```
+? Select components to add: (Press <space> to select)
+❯ ○ accordion - Collapsible content sections
+  ○ button - Pressable button with variants
+  ○ card - Surface container with shadow
+  ...
+```
+
+## Options
+
+<ParamField path="components..." type="string[]">
+  One or more component names to add. Omit to enter interactive selection mode.
+</ParamField>
+
+<ParamField path="--overwrite" type="boolean">
+  Overwrite existing component files without prompting.
+</ParamField>
+
+<ParamField path="--dry-run" type="boolean">
+  Preview what would be installed — components, package dependencies, hooks, and theme files — without writing anything to disk.
+</ParamField>
+
+<ParamField path="-y, --yes" type="boolean">
+  Skip all confirmation prompts. When conflicts are detected, conflicting components are skipped automatically.
+</ParamField>
+
+<ParamField path="--npm" type="boolean">
+  Use npm to install package dependencies.
+</ParamField>
+
+<ParamField path="--yarn" type="boolean">
+  Use Yarn to install package dependencies.
+</ParamField>
+
+<ParamField path="--pnpm" type="boolean">
+  Use pnpm to install package dependencies.
+</ParamField>
+
+<ParamField path="--bun" type="boolean">
+  Use Bun to install package dependencies.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Add a single component
+npx bna-ui add button
+```
+
+```bash Add multiple components at once
+npx bna-ui add button card badge avatar
+```
+
+```bash Interactive selection (no arguments)
+npx bna-ui add
+```
+
+```bash Overwrite existing files
+npx bna-ui add button --overwrite
+```
+
+```bash Preview without installing
+npx bna-ui add carousel --dry-run
+```
+
+```bash Skip prompts in CI
+npx bna-ui add button card -y
+```
+
+</CodeGroup>
+
+## Available components
+
+The following components are available in the BNA registry:
+
+| Component | Name to use |
+|-----------|-------------|
+| Accordion | `accordion` |
+| Action Sheet | `action-sheet` |
+| Alert | `alert` |
+| Alert Dialog | `alert-dialog` |
+| Audio Player | `audio-player` |
+| Audio Recorder | `audio-recorder` |
+| Audio Waveform | `audio-waveform` |
+| Avatar | `avatar` |
+| Avoid Keyboard | `avoid-keyboard` |
+| Badge | `badge` |
+| Bottom Sheet | `bottom-sheet` |
+| Button | `button` |
+| Camera | `camera` |
+| Camera Preview | `camera-preview` |
+| Card | `card` |
+| Carousel | `carousel` |
+| Checkbox | `checkbox` |
+| Collapsible | `collapsible` |
+| Color Picker | `color-picker` |
+| Combobox | `combobox` |
+| Date Picker | `date-picker` |
+| File Picker | `file-picker` |
+| Gallery | `gallery` |
+| Icon | `icon` |
+| Image | `image` |
+| Input | `input` |
+| Input OTP | `input-otp` |
+| Link | `link` |
+| Media Picker | `media-picker` |
+| Mode Toggle | `mode-toggle` |
+| Onboarding | `onboarding` |
+| Parallax Scroll View | `parallax-scrollview` |
+| Picker | `picker` |
+| Popover | `popover` |
+| Progress | `progress` |
+| Radio | `radio` |
+| Scroll View | `scroll-view` |
+| Searchbar | `searchbar` |
+| Separator | `separator` |
+| Share | `share` |
+| Sheet | `sheet` |
+| Skeleton | `skeleton` |
+| Spinner | `spinner` |
+| Switch | `switch` |
+| Table | `table` |
+| Tabs | `tabs` |
+| Text | `text` |
+| Toast | `toast` |
+| Toggle | `toggle` |
+| Video | `video` |
+| View | `view` |
+
+## Dependency resolution
+
+When you add a component, the CLI automatically resolves its full dependency tree. If `carousel` depends on `button`, both are installed — you never need to manually track what each component requires.
+
+Package dependencies (npm packages) are also resolved and installed if they are not already present in your project.
+
+<Tip>
+  Use `--dry-run` to see the full list of components and packages that would be installed before committing.
+</Tip>
+
+## Conflict handling
+
+If a component's files already exist in your project, the CLI detects the conflict and offers four choices:
+
+- **Overwrite all existing files** — replace every conflicting file.
+- **Skip components with existing files** — install only the new ones.
+- **Choose for each component individually** — decide per component.
+- **Cancel operation** — abort without making any changes.
+
+Pass `--overwrite` to always overwrite, or `-y` / `--yes` to always skip conflicting components without prompting.
+
+## Dry-run mode
+
+`--dry-run` logs everything that would happen — components to install, npm packages, hook and theme dependencies, and any skipped components — then exits without touching your project.
+
+```bash
+npx bna-ui add bottom-sheet --dry-run
+```
+
+```
+Components: bottom-sheet, button
+Package dependencies: @gorhom/bottom-sheet, react-native-reanimated
+Hook dependencies: use-bottom-sheet
+```

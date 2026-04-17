@@ -1,0 +1,128 @@
+---
+title: "bna-ui init — scaffold a new Expo project"
+description: "Create a new BNA Expo React Native project with a pre-configured template, including package.json, app.json, and all starter files."
+---
+
+The `init` command scaffolds a new Expo React Native project using the BNA starter template. It sets up `package.json`, `app.json`, and all necessary template files, then installs dependencies — so you can start coding immediately.
+
+## Usage
+
+```bash
+npx bna-ui init [project-name] [options]
+```
+
+If you omit `[project-name]`, the CLI will prompt you interactively:
+
+```
+? What is your project name? › bna-app
+```
+
+## Options
+
+<ParamField path="project-name" type="string">
+  Name of the project to create. Use `.` to scaffold into the current directory instead of creating a new one.
+</ParamField>
+
+<ParamField path="-t, --template" type="string" default="default">
+  Template to use when creating the project.
+</ParamField>
+
+<ParamField path="--npm" type="boolean">
+  Use npm as the package manager.
+</ParamField>
+
+<ParamField path="--yarn" type="boolean">
+  Use Yarn as the package manager.
+</ParamField>
+
+<ParamField path="--pnpm" type="boolean">
+  Use pnpm as the package manager.
+</ParamField>
+
+<ParamField path="--bun" type="boolean">
+  Use Bun as the package manager.
+</ParamField>
+
+<ParamField path="--skip-install" type="boolean">
+  Copy template files without running package installation. Useful for CI environments or when you want to inspect files before installing.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+npx bna-ui init my-app
+```
+
+```bash Scaffold into current directory
+npx bna-ui init .
+```
+
+```bash Specify a package manager
+npx bna-ui init my-app --bun
+npx bna-ui init my-app --pnpm
+```
+
+```bash Skip dependency installation
+npx bna-ui init my-app --skip-install
+```
+
+</CodeGroup>
+
+<Note>
+  When no package manager flag is provided, the CLI detects which package manager you used to invoke it (e.g., `bunx`, `pnpx`, `npx`) and uses that automatically.
+</Note>
+
+## Scaffolding with `.`
+
+Passing `.` as the project name initialises the project in your current working directory. The CLI uses the directory name as the project name.
+
+If the current directory name is not a valid project name, you will be prompted to enter one. If the directory already contains files (other than `.git`, `.gitignore`, `README.md`, `LICENSE`, or `.DS_Store`), you will be asked to confirm before proceeding.
+
+## What gets created
+
+Running `init` produces the following:
+
+- **`package.json`** — project metadata and dependencies, with the `name` field set to your project name.
+- **`app.json`** — Expo configuration with `name`, `slug`, and `scheme` set to your project name.
+- **Template files** — the full BNA starter including routing, theming, and example screens.
+
+## Next steps
+
+<Steps>
+  <Step title="Change into your project directory">
+    ```bash
+    cd my-app
+    ```
+    Skip this step if you used `.` during init.
+  </Step>
+  <Step title="Start the development server">
+    <CodeGroup>
+
+    ```bash npm
+    npm run start
+    ```
+
+    ```bash yarn
+    yarn start
+    ```
+
+    ```bash pnpm
+    pnpm run start
+    ```
+
+    ```bash bun
+    bun run start
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Add UI components">
+    Use the `add` command to install components from the BNA registry into your project:
+    ```bash
+    npx bna-ui add button
+    ```
+    See [bna-ui add](/cli/add) for the full component list and options.
+  </Step>
+</Steps>

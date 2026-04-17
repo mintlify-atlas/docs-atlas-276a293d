@@ -1,0 +1,180 @@
+---
+title: "bna-ui convex — scaffold with Convex backend"
+description: "Create a new BNA Expo project pre-wired with a Convex backend, authentication, and the required environment variables configured automatically."
+---
+
+The `convex` command creates a new BNA Expo React Native project using the Convex-enabled starter template. Beyond scaffolding files and installing dependencies, it runs the full Convex setup flow: initialising the backend, configuring Convex Auth, and setting the `EXPO_URL` and `SITE_URL` environment variables — all in one command.
+
+Use this command when you want a real-time, serverless backend alongside your mobile app from day one.
+
+## What is Convex?
+
+[Convex](https://www.convex.dev) is a reactive backend-as-a-service. It provides a real-time database, serverless functions, and file storage that sync instantly to your app without managing infrastructure. The BNA Convex template adds authentication flows and a pre-configured Convex project alongside your Expo app.
+
+## Usage
+
+```bash
+npx bna-ui convex [project-name] [options]
+```
+
+If you omit `[project-name]`, you will be prompted:
+
+```
+? What is your project name? › bna-convex-app
+```
+
+## Options
+
+<ParamField path="project-name" type="string">
+  Name of the project to create. Use `.` to scaffold into the current directory.
+</ParamField>
+
+<ParamField path="-t, --template" type="string" default="default">
+  Template to use when creating the project.
+</ParamField>
+
+<ParamField path="--npm" type="boolean">
+  Use npm as the package manager.
+</ParamField>
+
+<ParamField path="--yarn" type="boolean">
+  Use Yarn as the package manager.
+</ParamField>
+
+<ParamField path="--pnpm" type="boolean">
+  Use pnpm as the package manager.
+</ParamField>
+
+<ParamField path="--bun" type="boolean">
+  Use Bun as the package manager.
+</ParamField>
+
+<ParamField path="--skip-install" type="boolean">
+  Skip dependency installation. Template files are copied but no packages are installed.
+</ParamField>
+
+<ParamField path="--skip-convex" type="boolean">
+  Skip the Convex initialisation steps (`convex dev`, `@convex-dev/auth`, and environment variable setup). Run these manually later.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+npx bna-ui convex my-app
+```
+
+```bash Scaffold into current directory
+npx bna-ui convex .
+```
+
+```bash Specify a package manager
+npx bna-ui convex my-app --bun
+```
+
+```bash Skip Convex setup (run it manually later)
+npx bna-ui convex my-app --skip-convex
+```
+
+```bash Skip both install and Convex steps
+npx bna-ui convex my-app --skip-install --skip-convex
+```
+
+</CodeGroup>
+
+## Full setup flow
+
+When run without `--skip-convex`, the command executes four setup phases after scaffolding and installing dependencies:
+
+<Steps>
+  <Step title="Scaffold the project">
+    Template files are copied to the target directory. `package.json` and `app.json` are updated with your project name (`name`, `slug`, and `scheme`).
+  </Step>
+  <Step title="Install dependencies">
+    Your chosen package manager installs all npm dependencies. Skip with `--skip-install`.
+  </Step>
+  <Step title="Initialise the Convex backend">
+    Runs `npx convex dev --once` to create and link your Convex project.
+
+    <Warning>
+      A browser window opens so you can log in or sign up for a Convex account. Keep your browser accessible before running this command.
+    </Warning>
+  </Step>
+  <Step title="Configure Convex Auth">
+    Runs `npx @convex-dev/auth` to add authentication files and follow the interactive auth setup prompts.
+  </Step>
+  <Step title="Set environment variables">
+    Two environment variables are written to your Convex deployment automatically:
+
+    | Variable | Value | Purpose |
+    |----------|-------|---------|
+    | `EXPO_URL` | `<project-name>://` | Deep-link scheme for auth redirects in the mobile app. |
+    | `SITE_URL` | `http://localhost:3000/` | Base URL for web-based authentication flows. |
+
+    If either step fails, the CLI prints the exact commands to run manually:
+
+    ```bash
+    npx convex env set EXPO_URL my-app://
+    npx convex env set SITE_URL http://localhost:3000/
+    ```
+  </Step>
+</Steps>
+
+## Skipping Convex setup
+
+Use `--skip-convex` if you want to run the Convex initialisation steps separately or at a later time. After scaffolding, run them manually in the project directory:
+
+```bash
+npx convex dev
+npx @convex-dev/auth
+npx convex env set EXPO_URL my-app://
+npx convex env set SITE_URL http://localhost:3000/
+```
+
+## Starting the development server
+
+After setup completes, start both the Expo and Convex development servers:
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    # In one terminal — Expo app
+    npm run start
+
+    # In another terminal — Convex backend
+    npx convex dev
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    # In one terminal — Expo app
+    yarn start
+
+    # In another terminal — Convex backend
+    npx convex dev
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    # In one terminal — Expo app
+    pnpm run start
+
+    # In another terminal — Convex backend
+    npx convex dev
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    # In one terminal — Expo app
+    bun run start
+
+    # In another terminal — Convex backend
+    npx convex dev
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+  Open the Convex dashboard at any time with `npx convex dashboard` to inspect your database, logs, and deployed functions.
+</Tip>

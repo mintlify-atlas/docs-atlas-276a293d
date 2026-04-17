@@ -1,0 +1,190 @@
+---
+title: "FilePicker — document and file browser"
+description: "A file picker backed by expo-document-picker with single and multiple selection, file type filtering, size validation, preview list, and a useFilePicker hook."
+---
+
+`FilePicker` renders a button that opens the device's native document picker via `expo-document-picker`. After selection it validates each file against configurable size and extension rules, then displays a scrollable preview list with remove buttons. A `useFilePicker` hook is also exported for fully programmatic control.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add file-picker
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `expo-document-picker` and `lucide-react-native`, then copies `components/ui/file-picker.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { FilePicker, useFilePicker } from '@/components/ui/file-picker';
+import type { SelectedFile, FilePickerProps } from '@/components/ui/file-picker';
+```
+
+## Basic usage
+
+```tsx
+import { FilePicker } from '@/components/ui/file-picker';
+
+export default function Example() {
+  return (
+    <FilePicker
+      onFilesSelected={(files) => console.log(files)}
+      placeholder="Select documents"
+    />
+  );
+}
+```
+
+## Single file
+
+```tsx
+<FilePicker
+  onFilesSelected={(files) => setFile(files[0])}
+  multiple={false}
+  placeholder="Choose a file"
+/>
+```
+
+## Images only
+
+```tsx
+<FilePicker
+  fileType="image"
+  onFilesSelected={setImages}
+  multiple
+  placeholder="Select images"
+/>
+```
+
+## With size and extension validation
+
+```tsx
+<FilePicker
+  onFilesSelected={setFiles}
+  onError={(msg) => alert(msg)}
+  maxSizeBytes={5 * 1024 * 1024}  // 5 MB
+  allowedExtensions={['pdf', 'docx']}
+  maxFiles={3}
+/>
+```
+
+## Button variant
+
+```tsx
+<FilePicker
+  onFilesSelected={setFiles}
+  variant="default"
+  placeholder="Upload files"
+/>
+```
+
+## Programmatic control via hook
+
+```tsx
+import { useFilePicker } from '@/components/ui/file-picker';
+import { Button } from '@/components/ui/button';
+
+export default function Example() {
+  const { files, addFiles, removeFile, clearFiles, totalSize, isValid } =
+    useFilePicker({ maxFiles: 5, maxSizeBytes: 10 * 1024 * 1024 });
+
+  return (
+    <>
+      <Button onPress={() => addFiles([/* SelectedFile objects */])}>Add</Button>
+      <Button onPress={clearFiles} variant="outline">Clear</Button>
+    </>
+  );
+}
+```
+
+## Props
+
+<ParamField path="onFilesSelected" type="(files: SelectedFile[]) => void" required>
+  Callback fired whenever the selected file list changes (after add or remove).
+</ParamField>
+
+<ParamField path="onError" type="(error: string) => void">
+  Callback fired when validation fails or the picker throws an error.
+</ParamField>
+
+<ParamField path="fileType" type="'image' | 'document' | 'all'">
+  Filters the document picker to images (`image/*`) or all files (`*/*`). Defaults to `'all'`.
+</ParamField>
+
+<ParamField path="multiple" type="boolean">
+  Allows selecting more than one file at a time. Defaults to `false`.
+</ParamField>
+
+<ParamField path="maxFiles" type="number">
+  Maximum number of files that can be held in the list. Defaults to `10`.
+</ParamField>
+
+<ParamField path="maxSizeBytes" type="number">
+  Maximum allowed file size in bytes. Defaults to `10485760` (10 MB).
+</ParamField>
+
+<ParamField path="allowedExtensions" type="string[]">
+  Permitted file extensions (e.g. `['pdf', 'png']`). No restriction when omitted.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Button label shown before any files are selected. Defaults to `'Select files'`.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the picker from opening. Defaults to `false`.
+</ParamField>
+
+<ParamField path="showFileInfo" type="boolean">
+  Shows file size below each file name in the preview list. Defaults to `true`.
+</ParamField>
+
+<ParamField path="variant" type="ButtonVariant">
+  Visual style of the trigger button. Defaults to `'outline'`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the trigger button.
+</ParamField>
+
+### useFilePicker options
+
+<ParamField path="maxFiles" type="number">
+  Maximum number of files. Defaults to `10`.
+</ParamField>
+
+<ParamField path="maxSizeBytes" type="number">
+  Maximum file size in bytes. Defaults to `10485760` (10 MB).
+</ParamField>
+
+<ParamField path="allowedExtensions" type="string[]">
+  Permitted file extensions.
+</ParamField>
+
+<ParamField path="onError" type="(error: string) => void">
+  Callback for validation errors.
+</ParamField>
+
+### SelectedFile
+
+```tsx
+interface SelectedFile {
+  uri: string;
+  name: string;
+  type?: string;
+  size?: number;
+  mimeType?: string;
+}
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-document-picker` | Native document picker |
+| `lucide-react-native` | File and image icons |

@@ -1,0 +1,115 @@
+---
+title: "Switch — toggle boolean values on and off"
+description: "A labelled boolean toggle built on React Native's Switch with theme-aware track colours, optional error message, and settings-list layout support."
+---
+
+`Switch` wraps React Native's built-in `Switch` control and adds an optional label, an error message slot, and consistent theme colours. It is well-suited for settings screens and preference toggles.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add switch
+    ```
+  </Step>
+  <Step title="File copied">
+    The CLI copies `components/ui/switch.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Switch } from '@/components/ui/switch';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { Switch } from '@/components/ui/switch';
+
+export default function Example() {
+  const [enabled, setEnabled] = useState(false);
+
+  return (
+    <Switch
+      value={enabled}
+      onValueChange={setEnabled}
+      label="Enable notifications"
+    />
+  );
+}
+```
+
+## Without label
+
+```tsx
+<Switch value={enabled} onValueChange={setEnabled} />
+```
+
+## Error state
+
+```tsx
+<Switch
+  value={accepted}
+  onValueChange={setAccepted}
+  label="Required setting"
+  error="This setting must be enabled to continue"
+/>
+```
+
+## Disabled state
+
+```tsx
+<Switch value={true} onValueChange={() => {}} label="Managed by admin" disabled />
+```
+
+## Settings list
+
+Compose multiple switches inside a container to build a settings-style list.
+
+```tsx
+const [notifications, setNotifications] = useState(true);
+const [marketing, setMarketing] = useState(false);
+const [analytics, setAnalytics] = useState(true);
+
+<View>
+  <Switch value={notifications} onValueChange={setNotifications} label="Push notifications" />
+  <Switch value={marketing} onValueChange={setMarketing} label="Marketing emails" />
+  <Switch value={analytics} onValueChange={setAnalytics} label="Usage analytics" />
+</View>
+```
+
+## Props
+
+`Switch` extends React Native's `SwitchProps` and adds the following:
+
+<ParamField path="value" type="boolean">
+  Controlled on/off state of the switch.
+</ParamField>
+
+<ParamField path="onValueChange" type="(value: boolean) => void">
+  Callback fired when the user changes the switch state.
+</ParamField>
+
+<ParamField path="label" type="string">
+  Text displayed to the left of the switch control.
+</ParamField>
+
+<ParamField path="error" type="string">
+  Error message displayed below the switch row in the danger colour.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents user interaction (passed through to React Native's `Switch`).
+</ParamField>
+
+<ParamField path="labelStyle" type="TextStyle">
+  Additional styles applied to the label text.
+</ParamField>
+
+<Note>
+  All standard React Native `SwitchProps` (such as `trackColor`, `thumbColor`, and `ios_backgroundColor`) are forwarded to the underlying `Switch` component.
+</Note>

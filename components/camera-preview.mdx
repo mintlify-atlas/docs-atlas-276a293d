@@ -1,0 +1,119 @@
+---
+title: "CameraPreview — capture, preview, save, and upload"
+description: "A high-level camera workflow component that combines the Camera with a post-capture preview screen, media library saving, and an upload action hook."
+---
+
+`CameraPreview` composes the `Camera` and `Video` components into a three-stage workflow: an entry screen with an **Open Camera** button, the full camera capture UI, and a post-capture preview screen where the user can save the media to their library or trigger an upload action. Photo results render as an `Image`; video results render inside `Video` with full playback controls. The component handles `expo-media-library` permission requests automatically when the user taps save.
+
+<Warning>
+  `CameraPreview` requires both camera and media-library permissions. Declare them in your app manifest before using this component.
+
+  Add `expo-camera` and `expo-media-library` to the `plugins` array in `app.json` and include the relevant permission strings for iOS and Android.
+</Warning>
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add camera-preview
+    ```
+  </Step>
+  <Step title="Add permissions to app.json">
+    ```json
+    {
+      "expo": {
+        "plugins": [
+          [
+            "expo-camera",
+            {
+              "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera.",
+              "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
+            }
+          ],
+          [
+            "expo-media-library",
+            {
+              "photosPermission": "Allow $(PRODUCT_NAME) to save media to your library.",
+              "savePhotosPermission": "Allow $(PRODUCT_NAME) to save photos."
+            }
+          ]
+        ]
+      }
+    }
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { CameraPreview } from '@/components/ui/camera-preview';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+Drop `CameraPreview` into any screen. It manages its own navigation between the entry, camera, and preview states internally.
+
+```tsx
+import { CameraPreview } from '@/components/ui/camera-preview';
+
+export default function MediaScreen() {
+  return <CameraPreview />;
+}
+```
+
+## Workflow
+
+The component moves through three states automatically:
+
+<Steps>
+  <Step title="Entry screen">
+    Displays a prompt and an **Open Camera** button. Tap it to launch the camera.
+  </Step>
+  <Step title="Capture">
+    The full `Camera` component appears. The user can take a photo or record a video. Capturing returns the result and transitions to preview.
+  </Step>
+  <Step title="Preview">
+    The captured photo or video fills the screen at the same aspect ratio used during capture. Three floating action buttons appear:
+    - **X** — discard and retake.
+    - **Download** — save to the device media library (requests permission if not already granted).
+    - **Upload** — trigger your custom upload logic.
+  </Step>
+</Steps>
+
+## Customising the upload action
+
+The upload button calls an internal `handleUploadAction` function that logs media details to the console. Replace this logic by copying `CameraPreview` into your project and updating `handleUploadAction`:
+
+```tsx
+const handleUploadAction = async () => {
+  if (!capturedMedia) return;
+  await uploadToServer({ uri: capturedMedia.uri, type: capturedMedia.type });
+};
+```
+
+<Tip>
+  Because `CameraPreview` is installed into your own codebase (not a library), you can freely edit its internals to match your backend integration.
+</Tip>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-camera` | Camera view via the `Camera` component |
+| `expo-media-library` | Saving captured media to the device library |
+| `lucide-react-native` | Action icons (close, download, upload) |
+| `react-native-safe-area-context` | Safe-area insets for the preview screen |
+
+## Registry dependencies
+
+`CameraPreview` builds on these BNA UI components. Install them first or let the CLI resolve them automatically.
+
+| Component | Role |
+|---|---|
+| `camera` | Full capture interface |
+| `video` | Playback of captured video in preview |
+| `image` | Display of captured photo in preview |
+| `button` | Entry screen action button |
+| `text` | Typography |
+| `view` | Layout primitives |

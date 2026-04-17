@@ -1,0 +1,184 @@
+---
+title: "Icon — lucide icons with theme-aware color"
+description: "A thin wrapper around lucide-react-native that automatically applies the active theme's icon color, with support for custom colors and stroke weights."
+---
+
+The `Icon` component renders any icon from the `lucide-react-native` library. It resolves the icon color from the theme by default (`useColor('icon')`), so icons look correct in both light and dark mode without manual color management. You can override the color, size, and stroke weight at any time through props.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add icon
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { Icon } from '@/components/ui/icon';
+    ```
+  </Step>
+</Steps>
+
+## Dependencies
+
+The icon component requires `lucide-react-native` and `react-native-svg`.
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install lucide-react-native react-native-svg
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add lucide-react-native react-native-svg
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add lucide-react-native react-native-svg
+    ```
+  </Tab>
+  <Tab title="bun">
+    ```bash
+    bun add lucide-react-native react-native-svg
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  If you're using Expo, run `npx expo install react-native-svg` instead to get the Expo-managed version.
+</Note>
+
+## Usage
+
+Pass the imported Lucide icon component as the `name` prop:
+
+```tsx
+import { Icon } from '@/components/ui/icon';
+import { Home } from 'lucide-react-native';
+
+export default function Example() {
+  return <Icon name={Home} />;
+}
+```
+
+## Sizes
+
+```tsx
+import { Icon } from '@/components/ui/icon';
+import { Star } from 'lucide-react-native';
+import { View } from 'react-native';
+
+export default function IconSizes() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Icon name={Star} size={16} />
+      <Icon name={Star} size={24} />
+      <Icon name={Star} size={32} />
+      <Icon name={Star} size={48} />
+    </View>
+  );
+}
+```
+
+## Custom colors
+
+Override the theme color by passing a `color` prop:
+
+```tsx
+import { Icon } from '@/components/ui/icon';
+import { Heart, AlertTriangle, CheckCircle } from 'lucide-react-native';
+import { View } from 'react-native';
+
+export default function IconColors() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 16 }}>
+      <Icon name={Heart} color="#FF453A" />
+      <Icon name={AlertTriangle} color="#FF9F0A" />
+      <Icon name={CheckCircle} color="#30D158" />
+    </View>
+  );
+}
+```
+
+## Theme-aware light/dark colors
+
+Use `lightColor` and `darkColor` when you need different values per mode:
+
+```tsx
+import { Icon } from '@/components/ui/icon';
+import { Moon } from 'lucide-react-native';
+
+export default function ThemedIcon() {
+  return (
+    <Icon
+      name={Moon}
+      lightColor="#1C1C1E"
+      darkColor="#F2F2F7"
+      size={24}
+    />
+  );
+}
+```
+
+## Stroke weight
+
+Adjust `strokeWidth` for thinner or heavier line weights (default is `1.8`):
+
+```tsx
+import { Icon } from '@/components/ui/icon';
+import { Settings } from 'lucide-react-native';
+import { View } from 'react-native';
+
+export default function IconStroke() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 16 }}>
+      <Icon name={Settings} strokeWidth={1} />
+      <Icon name={Settings} strokeWidth={1.8} />
+      <Icon name={Settings} strokeWidth={2.5} />
+    </View>
+  );
+}
+```
+
+## Common icon names
+
+Here is a selection of frequently used Lucide icons. Browse the full catalog at [lucide.dev](https://lucide.dev/icons/).
+
+```tsx
+import {
+  Home, Search, Bell, Settings, User, Heart,
+  Star, Check, X, ChevronRight, ArrowLeft,
+  Plus, Minus, Edit, Trash2, Download, Upload,
+  Share2, Copy, Eye, EyeOff, Lock, Unlock,
+  Mail, Phone, MapPin, Calendar, Clock, Camera,
+} from 'lucide-react-native';
+```
+
+## Props
+
+<ParamField path="name" type="React.ComponentType<LucideProps>" required>
+  The Lucide icon component to render. Import the icon by name from `lucide-react-native` and pass it directly (do not instantiate it).
+</ParamField>
+
+<ParamField path="size" type="number">
+  Width and height of the icon in dp. Defaults to `24`.
+</ParamField>
+
+<ParamField path="color" type="string">
+  Explicit icon color. When provided, overrides the theme-resolved color.
+</ParamField>
+
+<ParamField path="strokeWidth" type="number">
+  Line thickness of the icon strokes. Defaults to `1.8`.
+</ParamField>
+
+<ParamField path="lightColor" type="string">
+  Icon color to use in light mode when no `color` prop is set.
+</ParamField>
+
+<ParamField path="darkColor" type="string">
+  Icon color to use in dark mode when no `color` prop is set.
+</ParamField>

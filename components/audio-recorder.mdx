@@ -1,0 +1,183 @@
+---
+title: "AudioRecorder — record audio with waveform UI"
+description: "A full audio recorder with real-time waveform display, quality presets, countdown timer, max-duration enforcement, and built-in playback, powered by expo-audio."
+---
+
+`AudioRecorder` combines `expo-audio`'s `useAudioRecorder` hook with a full recording UI. While recording, it displays an animated waveform updated from the microphone metering data (with a realistic simulation fallback), a live duration counter, and a stop button. Once stopped, it transitions directly into an embedded `AudioPlayer` so the user can review the take before saving or discarding it.
+
+<Note>
+  `AudioRecorder` requests microphone permission automatically on mount using `AudioModule.requestRecordingPermissionsAsync`. If permission is denied, a plain message is displayed instead of the recorder UI.
+
+  Declare `NSMicrophoneUsageDescription` in `Info.plist` on iOS and `android.permission.RECORD_AUDIO` in `AndroidManifest.xml` on Android (or use the `expo-audio` plugin in `app.json`).
+</Note>
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add audio-recorder
+    ```
+  </Step>
+  <Step title="Add permissions to app.json">
+    ```json
+    {
+      "expo": {
+        "plugins": [
+          [
+            "expo-audio",
+            {
+              "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
+            }
+          ]
+        ]
+      }
+    }
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { AudioRecorder } from '@/components/ui/audio-recorder';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { AudioRecorder } from '@/components/ui/audio-recorder';
+
+export default function Example() {
+  return (
+    <AudioRecorder
+      onRecordingComplete={(uri) => console.log('saved to', uri)}
+    />
+  );
+}
+```
+
+## High-quality recording
+
+```tsx
+<AudioRecorder
+  quality="high"
+  onRecordingComplete={(uri) => uploadAudio(uri)}
+/>
+```
+
+## Voice note with time limit
+
+```tsx
+<AudioRecorder
+  quality="low"
+  maxDuration={60}
+  showWaveform={true}
+  showTimer={true}
+  onRecordingComplete={(uri) => attachVoiceNote(uri)}
+/>
+```
+
+## Minimal (no waveform)
+
+```tsx
+<AudioRecorder
+  showWaveform={false}
+  showTimer={true}
+  onRecordingComplete={(uri) => handleUri(uri)}
+/>
+```
+
+## Lifecycle callbacks
+
+```tsx
+<AudioRecorder
+  onRecordingStart={() => console.log('started')}
+  onRecordingStop={() => console.log('stopped')}
+  onRecordingComplete={(uri) => console.log('file:', uri)}
+/>
+```
+
+## Custom recording options
+
+Override the preset entirely by passing `customRecordingOptions`. This accepts a `RecordingOptions` object from `expo-audio`.
+
+```tsx
+import { RecordingPresets } from 'expo-audio';
+
+<AudioRecorder
+  customRecordingOptions={{
+    ...RecordingPresets.HIGH_QUALITY,
+    isMeteringEnabled: true,
+  }}
+  onRecordingComplete={(uri) => handleUri(uri)}
+/>
+```
+
+## Recording flow
+
+<Steps>
+  <Step title="Idle">
+    A pulsing microphone button is displayed. Tap it to begin recording.
+  </Step>
+  <Step title="Recording">
+    The button changes to a stop square. A red **Recording** indicator, live waveform, and duration counter appear. If `maxDuration` is set, recording stops automatically when the limit is reached.
+  </Step>
+  <Step title="Review">
+    An `AudioPlayer` renders so the user can listen back. Two action buttons appear: a trash icon to discard the take, and a **Save** button that calls `onRecordingComplete` with the file URI.
+  </Step>
+</Steps>
+
+## Props
+
+<ParamField path="quality" type="'high' | 'low'">
+  Recording quality preset. Maps to `RecordingPresets.HIGH_QUALITY` or `RecordingPresets.LOW_QUALITY` from `expo-audio`. Ignored when `customRecordingOptions` is provided. Defaults to `'high'`.
+</ParamField>
+
+<ParamField path="showWaveform" type="boolean">
+  Render the real-time `AudioWaveform` while recording. Defaults to `true`.
+</ParamField>
+
+<ParamField path="showTimer" type="boolean">
+  Display the live duration counter while recording. Defaults to `true`.
+</ParamField>
+
+<ParamField path="maxDuration" type="number">
+  Maximum recording duration in seconds. Recording stops and the review state activates automatically when reached. Omit to allow unlimited duration.
+</ParamField>
+
+<ParamField path="onRecordingComplete" type="(uri: string) => void">
+  Called when the user taps **Save** in the review state. Receives the local file URI of the recording.
+</ParamField>
+
+<ParamField path="onRecordingStart" type="() => void">
+  Called immediately after recording begins successfully.
+</ParamField>
+
+<ParamField path="onRecordingStop" type="() => void">
+  Called immediately after recording stops, before the review state activates.
+</ParamField>
+
+<ParamField path="customRecordingOptions" type="RecordingOptions">
+  A full `RecordingOptions` object from `expo-audio`. When provided, overrides the `quality` preset entirely.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outermost container.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-audio` | Recording engine, `useAudioRecorder`, and `AudioModule` |
+| `lucide-react-native` | Mic, stop, trash, and download icons |
+| `react-native-reanimated` | Pulse animation on the record button |
+
+## Registry dependencies
+
+| Component | Role |
+|---|---|
+| `audio-player` | Embedded playback in the review state |
+| `audio-waveform` | Real-time level visualization |
+| `button` | Record, stop, save, and delete buttons |
+| `text` | Duration and status labels |

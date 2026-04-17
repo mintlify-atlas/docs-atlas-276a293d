@@ -1,0 +1,100 @@
+---
+title: "BNA UI: Expo & React Native component library"
+description: "BNA UI provides 50+ pre-built, customizable components for Expo and React Native apps with a CLI that scaffolds projects and adds components in seconds."
+---
+
+BNA UI is a complete UI toolkit for building beautiful Expo and React Native applications. It combines a powerful CLI with a rich component library — letting you scaffold a production-ready app with a single command, then add individual components as your project grows. Every component is TypeScript-first, animation-ready, and built with seamless light/dark mode support.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Create your first BNA UI app and add components in under 5 minutes
+  </Card>
+  <Card title="Components" icon="puzzle-piece" href="/components/button">
+    Browse 50+ pre-built components for forms, layout, media, and more
+  </Card>
+  <Card title="CLI Reference" icon="terminal" href="/cli/init">
+    Full reference for the `bna-ui init`, `add`, and `convex` commands
+  </Card>
+  <Card title="Theming" icon="palette" href="/theming/overview">
+    Customize colors, typography, and dark mode for your brand
+  </Card>
+</CardGroup>
+
+## Why BNA UI?
+
+BNA UI was built to eliminate the boilerplate that slows down Expo app development. Instead of wiring up navigation, theming, and base components from scratch, you get a fully configured starter with sensible defaults — and you can add exactly the components you need, when you need them.
+
+<CardGroup cols={3}>
+  <Card title="50+ components" icon="layer-group">
+    From basic buttons and inputs to charts, camera, and audio players
+  </Card>
+  <Card title="Light & dark mode" icon="moon">
+    Automatic theme switching with a flexible color token system
+  </Card>
+  <Card title="TypeScript first" icon="code">
+    Full type safety with IntelliSense for every prop and hook
+  </Card>
+  <Card title="Animation ready" icon="wand-magic-sparkles">
+    Smooth interactions powered by React Native Reanimated
+  </Card>
+  <Card title="Cross-platform" icon="mobile">
+    Full support for iOS, Android, Web, and Expo Go
+  </Card>
+  <Card title="Convex backend" icon="database">
+    One command to scaffold a full-stack app with Convex
+  </Card>
+</CardGroup>
+
+## Get started
+
+<Steps>
+  <Step title="Scaffold a new project">
+    Run the init command to create a new Expo app with BNA UI pre-configured:
+    ```bash
+    npx bna-ui init my-app
+    ```
+  </Step>
+  <Step title="Start the dev server">
+    Navigate to your project and start Expo:
+    ```bash
+    cd my-app
+    npm start
+    ```
+  </Step>
+  <Step title="Add components">
+    Use the `add` command to install individual components:
+    ```bash
+    npx bna-ui add button card input
+    ```
+  </Step>
+  <Step title="Import and use">
+    Import components directly from your local `components/ui` directory:
+    ```tsx
+    import { Button } from '@/components/ui/button';
+    import { Card } from '@/components/ui/card';
+    ```
+  </Step>
+</Steps>
+
+## Component categories
+
+<CardGroup cols={2}>
+  <Card title="Layout & Primitives" icon="square" href="/components/view">
+    View, Text, ScrollView, Separator, Card
+  </Card>
+  <Card title="Inputs & Forms" icon="pen-to-square" href="/components/button">
+    Button, Input, Checkbox, Radio, Switch, Picker, DatePicker, and more
+  </Card>
+  <Card title="Display & Feedback" icon="bell" href="/components/badge">
+    Badge, Avatar, Spinner, Skeleton, Progress, Toast, Alert
+  </Card>
+  <Card title="Overlays & Navigation" icon="window-restore" href="/components/sheet">
+    Sheet, BottomSheet, Popover, Tabs, Accordion, ActionSheet
+  </Card>
+  <Card title="Media & Rich Content" icon="photo-film" href="/components/video">
+    Video, Camera, AudioPlayer, Gallery, Carousel
+  </Card>
+  <Card title="Charts" icon="chart-line" href="/components/charts/overview">
+    19 chart types: Line, Bar, Pie, Area, Radar, Heatmap, and more
+  </Card>
+</CardGroup>

@@ -1,0 +1,233 @@
+---
+title: "MediaPicker — photo and video selection"
+description: "A photo and video picker backed by expo-image-picker with single and multiple selection, quality controls, thumbnail previews, and a built-in gallery modal."
+---
+
+`MediaPicker` opens the device image library via `expo-image-picker` (or a custom in-app gallery modal). It handles permissions automatically, supports filtering by media type, and renders a horizontal preview strip of selected assets with remove buttons. Pass `gallery` to use the custom full-screen gallery instead of the system picker.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add media-picker
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `expo-image`, `expo-image-picker`, `expo-media-library`, and `lucide-react-native`, then copies `components/ui/media-picker.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { MediaPicker } from '@/components/ui/media-picker';
+import type { MediaAsset, MediaPickerProps } from '@/components/ui/media-picker';
+```
+
+## Basic usage
+
+```tsx
+import { MediaPicker } from '@/components/ui/media-picker';
+
+export default function Example() {
+  return (
+    <MediaPicker
+      onSelectionChange={(assets) => console.log(assets)}
+    />
+  );
+}
+```
+
+## Images only
+
+```tsx
+<MediaPicker
+  mediaType="image"
+  onSelectionChange={setImages}
+  buttonText="Select photos"
+/>
+```
+
+## Videos only
+
+```tsx
+<MediaPicker
+  mediaType="video"
+  onSelectionChange={setVideos}
+  buttonText="Select videos"
+/>
+```
+
+## Multiple selection
+
+```tsx
+<MediaPicker
+  multiple
+  maxSelection={5}
+  mediaType="all"
+  onSelectionChange={setMedia}
+  buttonText="Select media"
+/>
+```
+
+## Custom gallery modal
+
+Use the built-in gallery browser instead of the system picker sheet.
+
+```tsx
+<MediaPicker
+  gallery
+  multiple
+  maxSelection={10}
+  onSelectionChange={setMedia}
+/>
+```
+
+## Quality settings
+
+```tsx
+<MediaPicker
+  mediaType="image"
+  quality="medium"
+  onSelectionChange={setImages}
+/>
+```
+
+## With preview thumbnails
+
+```tsx
+<MediaPicker
+  showPreview={true}
+  previewSize={100}
+  onSelectionChange={setMedia}
+/>
+```
+
+## Controlled selected assets
+
+```tsx
+<MediaPicker
+  selectedAssets={assets}
+  onSelectionChange={setAssets}
+  multiple
+/>
+```
+
+## Custom button
+
+Pass `children` to replace the default button entirely.
+
+```tsx
+import { TouchableOpacity, Text } from 'react-native';
+
+<MediaPicker onSelectionChange={setMedia}>
+  <TouchableOpacity onPress={() => {}}>
+    <Text>Pick from gallery</Text>
+  </TouchableOpacity>
+</MediaPicker>
+```
+
+## Disabled state
+
+```tsx
+<MediaPicker onSelectionChange={setMedia} disabled />
+```
+
+## Props
+
+<ParamField path="onSelectionChange" type="(assets: MediaAsset[]) => void">
+  Callback fired whenever the selected asset list changes.
+</ParamField>
+
+<ParamField path="onError" type="(error: string) => void">
+  Callback fired on permission denial or picker failure.
+</ParamField>
+
+<ParamField path="mediaType" type="'image' | 'video' | 'all'">
+  Restricts the picker to images, videos, or both. Defaults to `'all'`.
+</ParamField>
+
+<ParamField path="multiple" type="boolean">
+  Allows selecting more than one asset at a time. Defaults to `false`.
+</ParamField>
+
+<ParamField path="maxSelection" type="number">
+  Maximum number of assets that can be selected. Defaults to `10`.
+</ParamField>
+
+<ParamField path="quality" type="'low' | 'medium' | 'high'">
+  Image compression quality. Maps to `0.3`, `0.7`, and `1.0` respectively. Defaults to `'high'`.
+</ParamField>
+
+<ParamField path="gallery" type="boolean">
+  Opens a custom in-app gallery modal instead of the system picker. Defaults to `false`.
+</ParamField>
+
+<ParamField path="showPreview" type="boolean">
+  Renders a horizontal thumbnail strip below the button. Defaults to `true`.
+</ParamField>
+
+<ParamField path="previewSize" type="number">
+  Width and height of each thumbnail in the preview strip. Defaults to `80`.
+</ParamField>
+
+<ParamField path="selectedAssets" type="MediaAsset[]">
+  Controlled list of currently selected assets. Defaults to `[]`.
+</ParamField>
+
+<ParamField path="buttonText" type="string">
+  Label on the default button. Defaults to `'Select Media'` (or `'Images'` / `'Videos'` based on `mediaType`).
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the picker from opening. Defaults to `false`.
+</ParamField>
+
+<ParamField path="variant" type="ButtonVariant">
+  Visual style of the default trigger button.
+</ParamField>
+
+<ParamField path="size" type="ButtonSize">
+  Size of the default trigger button.
+</ParamField>
+
+<ParamField path="icon" type="React.ComponentType<LucideProps>">
+  Icon passed to the default trigger button.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode">
+  Custom trigger element. When provided, the default button is replaced entirely.
+</ParamField>
+
+### MediaAsset
+
+```tsx
+interface MediaAsset {
+  id: string;
+  uri: string;
+  type: 'image' | 'video';
+  width?: number;
+  height?: number;
+  duration?: number;
+  filename?: string;
+  fileSize?: number;
+}
+```
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-image` | Optimised image rendering in previews and gallery |
+| `expo-image-picker` | System image library picker |
+| `expo-media-library` | Custom gallery asset loading and permissions |
+| `lucide-react-native` | Video indicator and close icons |
+
+<Note>
+  `MediaPicker` requests media library permissions on mount. On iOS you must add `NSPhotoLibraryUsageDescription` to your `Info.plist`. On Android add `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` to your manifest.
+</Note>

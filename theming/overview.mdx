@@ -1,0 +1,144 @@
+---
+title: "Theming BNA UI apps with color tokens"
+description: "BNA UI's theming system uses three files — colors.ts, globals.ts, and theme-provider.tsx — to give every component consistent, customizable styling."
+---
+
+BNA UI ships with a three-file theming system that keeps your color palette, component defaults, and React Navigation wiring in one place. Every component reads from these files automatically, so updating a single token changes the look of your entire app across both light and dark mode.
+
+## How the system works
+
+The theming system is made up of three files that `bna-ui init` scaffolds into a `theme/` directory at the root of your project:
+
+| File | Purpose |
+| --- | --- |
+| `theme/colors.ts` | Defines every color token for light and dark palettes |
+| `theme/globals.ts` | Sets shared layout constants (height, font size, border radius) |
+| `theme/theme-provider.tsx` | Wraps React Navigation's `ThemeProvider` with your custom colors |
+
+When you run `npx bna-ui init`, all three files are added automatically. You only need to edit `colors.ts` to rebrand your app.
+
+## Wrap your app with ThemeProvider
+
+`ThemeProvider` reads the device color scheme and passes the matching palette to React Navigation. Place it at the root of your layout so every screen inherits the correct theme.
+
+```tsx theme/theme-provider.tsx
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider as RNThemeProvider,
+} from '@react-navigation/native';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '@/theme/colors';
+
+type Props = {
+  children: React.ReactNode;
+};
+
+export const ThemeProvider = ({ children }: Props) => {
+  const colorScheme = useColorScheme();
+
+  const customLightTheme = {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      primary: Colors.light.primary,
+      background: Colors.light.background,
+      card: Colors.light.card,
+      text: Colors.light.text,
+      border: Colors.light.border,
+      notification: Colors.light.red,
+    },
+  };
+
+  const customDarkTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      primary: Colors.dark.primary,
+      background: Colors.dark.background,
+      card: Colors.dark.card,
+      text: Colors.dark.text,
+      border: Colors.dark.border,
+      notification: Colors.dark.red,
+    },
+  };
+
+  return (
+    <RNThemeProvider
+      value={colorScheme === 'dark' ? customDarkTheme : customLightTheme}
+    >
+      {children}
+    </RNThemeProvider>
+  );
+};
+```
+
+Add `ThemeProvider` to your root layout file:
+
+```tsx app/_layout.tsx
+import { ThemeProvider } from '@/theme/theme-provider';
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <Stack />
+    </ThemeProvider>
+  );
+}
+```
+
+## Access theme colors in components
+
+Use the `useColor` hook to read any token from the active palette. The hook returns the correct value for the current color scheme — no conditionals required in your component code.
+
+```tsx
+import { useColor } from '@/hooks/useColor';
+import { View, Text } from 'react-native';
+
+export function StatusBanner() {
+  const background = useColor('card');
+  const text = useColor('cardForeground');
+  const border = useColor('border');
+
+  return (
+    <View style={{ backgroundColor: background, borderColor: border }}>
+      <Text style={{ color: text }}>All systems operational</Text>
+    </View>
+  );
+}
+```
+
+You can also pass explicit overrides for light and dark to skip the palette entirely:
+
+```tsx
+const accent = useColor('primary', {
+  light: '#007AFF',
+  dark: '#0A84FF',
+});
+```
+
+## Global layout constants
+
+`theme/globals.ts` exports shared layout constants used internally by BNA UI components. You can import them in your own components for consistent sizing.
+
+```ts theme/globals.ts
+export const HEIGHT = 48;        // default touch target height
+export const FONT_SIZE = 17;     // base body font size
+export const BORDER_RADIUS = 26; // default rounded corners
+export const CORNERS = 999;      // pill / fully-rounded shape
+```
+
+<Note>
+  Changing `globals.ts` affects all BNA UI components that use these constants. Adjust with care if you want to restyle the entire component library at once.
+</Note>
+
+## Explore further
+
+<CardGroup cols={2}>
+  <Card title="Color tokens" icon="palette" href="/theming/colors">
+    See every token in the light and dark palettes and learn how to customize them
+  </Card>
+  <Card title="Dark mode" icon="moon" href="/theming/dark-mode">
+    Learn how automatic dark mode works and how to add a manual toggle
+  </Card>
+</CardGroup>

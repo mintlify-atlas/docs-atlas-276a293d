@@ -1,0 +1,203 @@
+---
+title: "Alert — inline status messages and notices"
+description: "Inline visual alert banners for persistent notices and native OS confirmation dialogs, with helper functions for success, error, warning, and info patterns."
+---
+
+The `Alert` module exports two distinct capabilities. The first is a composable visual component (`Alert`, `AlertTitle`, `AlertDescription`) that renders an inline banner inside your layout — useful for form errors, warnings, or informational notices that stay on screen. The second is a set of imperative helper functions (`showNativeAlert`, `showSuccessAlert`, `showErrorAlert`, `showConfirmAlert`) that trigger the platform's native dialog system via `React Native`'s `Alert` API.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add alert
+    ```
+  </Step>
+  <Step title="Import the components or helpers you need">
+    ```tsx
+    // Visual inline banner
+    import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+
+    // Native OS dialog helpers
+    import { showNativeAlert, showSuccessAlert, showErrorAlert, showConfirmAlert } from '@/components/ui/alert';
+    ```
+  </Step>
+</Steps>
+
+## Visual alert
+
+The visual `Alert` component renders a bordered card inline with the page content.
+
+```tsx
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+
+export default function Example() {
+  return (
+    <Alert>
+      <AlertTitle>Heads up</AlertTitle>
+      <AlertDescription>
+        Your session will expire in 5 minutes. Save your work to avoid losing changes.
+      </AlertDescription>
+    </Alert>
+  );
+}
+```
+
+## Visual variants
+
+<Tabs>
+  <Tab title="Default">
+    ```tsx
+    <Alert variant="default">
+      <AlertTitle>Information</AlertTitle>
+      <AlertDescription>
+        This is a general notice with the default border color.
+      </AlertDescription>
+    </Alert>
+    ```
+  </Tab>
+  <Tab title="Destructive">
+    ```tsx
+    <Alert variant="destructive">
+      <AlertTitle>Error</AlertTitle>
+      <AlertDescription>
+        Your account has been suspended. Contact support for assistance.
+      </AlertDescription>
+    </Alert>
+    ```
+  </Tab>
+</Tabs>
+
+## Visual alert with icon
+
+Compose an `Icon` inside the alert to reinforce the message type:
+
+```tsx
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Icon } from '@/components/ui/icon';
+import { AlertTriangle } from 'lucide-react-native';
+import { View } from 'react-native';
+
+export default function AlertWithIcon() {
+  return (
+    <Alert variant="destructive">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+        <Icon name={AlertTriangle} size={16} color="#FF453A" />
+        <AlertTitle>Payment failed</AlertTitle>
+      </View>
+      <AlertDescription>
+        We could not process your payment. Please check your card details and try again.
+      </AlertDescription>
+    </Alert>
+  );
+}
+```
+
+## Native OS dialog
+
+Use the helper functions to display the platform's native alert dialog:
+
+```tsx
+import { showNativeAlert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+
+export default function NativeAlertExample() {
+  return (
+    <Button
+      onPress={() =>
+        showNativeAlert({
+          title: 'Update available',
+          message: 'Version 3.0 is ready. Install now?',
+          buttons: [
+            { text: 'Later', style: 'cancel' },
+            { text: 'Install', onPress: () => { /* trigger update */ } },
+          ],
+        })
+      }
+    >
+      Check for updates
+    </Button>
+  );
+}
+```
+
+## Confirm before destructive action
+
+```tsx
+import { showConfirmAlert } from '@/components/ui/alert';
+
+function deleteAccount() {
+  showConfirmAlert(
+    'Delete account',
+    'This action is permanent and cannot be reversed.',
+    () => { /* proceed with deletion */ },
+    () => { /* user cancelled */ }
+  );
+}
+```
+
+## Success and error helpers
+
+```tsx
+import { showSuccessAlert, showErrorAlert } from '@/components/ui/alert';
+
+// After a successful save:
+showSuccessAlert('Saved', 'Your profile has been updated.');
+
+// After a network error:
+showErrorAlert('Failed to save', 'Check your connection and try again.');
+```
+
+## Props
+
+### Alert (visual component)
+
+<ParamField path="variant" type="'default' | 'destructive'">
+  Controls the border color. `'default'` uses the theme's border color; `'destructive'` uses the destructive color. Defaults to `'default'`.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content to render inside the alert. Typically `AlertTitle` and/or `AlertDescription`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container.
+</ParamField>
+
+### AlertTitle
+
+<ParamField path="children" type="React.ReactNode" required>
+  The headline text of the alert.
+</ParamField>
+
+<ParamField path="style" type="TextStyle">
+  Additional styles applied to the title text.
+</ParamField>
+
+### AlertDescription
+
+<ParamField path="children" type="React.ReactNode" required>
+  Supporting text shown below the title.
+</ParamField>
+
+<ParamField path="style" type="TextStyle">
+  Additional styles applied to the description text.
+</ParamField>
+
+### showNativeAlert options
+
+<ParamField path="title" type="string" required>
+  The dialog title displayed in the native OS alert.
+</ParamField>
+
+<ParamField path="message" type="string">
+  The body message displayed beneath the title.
+</ParamField>
+
+<ParamField path="buttons" type="AlertButton[]">
+  Array of button configurations. Each button has `text`, optional `onPress`, and optional `style` (`'default'`, `'cancel'`, or `'destructive'`).
+</ParamField>
+
+<ParamField path="cancelable" type="boolean">
+  On Android, whether tapping outside the dialog dismisses it. Defaults to `true`.
+</ParamField>

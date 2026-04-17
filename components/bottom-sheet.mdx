@@ -1,0 +1,236 @@
+---
+title: "BottomSheet — gesture-driven draggable panel"
+description: "A modal sheet that rises from the bottom with gesture-based dragging, configurable snap points, keyboard avoidance, and an optional backdrop dismiss."
+---
+
+`BottomSheet` is a gesture-driven panel that slides up from the bottom of the screen. It supports multiple snap points so users can drag the sheet to different heights, automatically adjusts for the software keyboard, and exposes a `useBottomSheet` hook for controlling visibility from outside the component tree. On every drag-end the sheet snaps to the nearest defined position; a fast downward fling closes it.
+
+## Installation
+
+<Steps>
+  <Step title="Install peer dependencies">
+    `BottomSheet` requires `react-native-gesture-handler` and `react-native-reanimated`.
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install react-native-gesture-handler react-native-reanimated
+    ```
+
+    ```bash yarn
+    yarn add react-native-gesture-handler react-native-reanimated
+    ```
+
+    ```bash pnpm
+    pnpm add react-native-gesture-handler react-native-reanimated
+    ```
+
+    ```bash bun
+    bun add react-native-gesture-handler react-native-reanimated
+    ```
+
+    </CodeGroup>
+
+    Follow the [react-native-reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) to add the Babel plugin, and the [gesture handler setup guide](https://docs.swmansion.com/react-native-gesture-handler/docs/fundamentals/installation) to wrap your app root.
+  </Step>
+  <Step title="Add the component">
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add bottom-sheet
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add bottom-sheet
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add bottom-sheet
+    ```
+
+    ```bash bun
+    bunx bna-ui add bottom-sheet
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/bottom-sheet.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { BottomSheet, useBottomSheet } from '@/components/ui/bottom-sheet';
+```
+
+## Usage
+
+```tsx
+import { BottomSheet, useBottomSheet } from '@/components/ui/bottom-sheet';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { View } from '@/components/ui/view';
+
+export default function Example() {
+  const sheet = useBottomSheet();
+
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <Button onPress={sheet.open}>Open sheet</Button>
+
+      <BottomSheet
+        isVisible={sheet.isVisible}
+        onClose={sheet.close}
+        title="Sheet title"
+      >
+        <Text>Your content goes here.</Text>
+        <Button onPress={sheet.close} style={{ marginTop: 16 }}>
+          Close
+        </Button>
+      </BottomSheet>
+    </View>
+  );
+}
+```
+
+## Props
+
+### BottomSheet
+
+<ParamField path="isVisible" type="boolean" required>
+  Controls whether the sheet is mounted and animated into view.
+</ParamField>
+
+<ParamField path="onClose" type="() => void" required>
+  Called when the sheet finishes its close animation or when the user dismisses it via a fling or backdrop tap.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content rendered inside the scrollable body of the sheet.
+</ParamField>
+
+<ParamField path="snapPoints" type="number[]">
+  Array of fractional screen heights (0–1) the sheet snaps to, in ascending order. Defaults to `[0.3, 0.6, 0.9]`. Example: `[0.5, 0.9]` gives two snap heights at 50 % and 90 % of the screen.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Optional heading displayed at the top of the sheet content area.
+</ParamField>
+
+<ParamField path="enableBackdropDismiss" type="boolean">
+  When `true` (default), tapping the dimmed backdrop closes the sheet.
+</ParamField>
+
+<ParamField path="disablePanGesture" type="boolean">
+  Set to `true` to prevent the user from dragging the sheet. Tapping the handle still cycles through snap points. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the sheet panel surface.
+</ParamField>
+
+### useBottomSheet
+
+The `useBottomSheet` hook returns a control object with the following members:
+
+| Member | Type | Description |
+|---|---|---|
+| `isVisible` | `boolean` | Current visibility state. |
+| `open` | `() => void` | Shows the sheet. |
+| `close` | `() => void` | Hides the sheet. |
+| `toggle` | `() => void` | Toggles between open and closed. |
+
+## Examples
+
+### Custom snap points
+
+```tsx
+import { BottomSheet, useBottomSheet } from '@/components/ui/bottom-sheet';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+
+export default function SnapPointsExample() {
+  const sheet = useBottomSheet();
+
+  return (
+    <>
+      <Button onPress={sheet.open}>Open</Button>
+      <BottomSheet
+        isVisible={sheet.isVisible}
+        onClose={sheet.close}
+        snapPoints={[0.4, 0.85]}
+      >
+        <Text>Drag between 40 % and 85 % of the screen height.</Text>
+      </BottomSheet>
+    </>
+  );
+}
+```
+
+### Non-dismissible sheet
+
+```tsx
+import { BottomSheet, useBottomSheet } from '@/components/ui/bottom-sheet';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+
+export default function NoDismissExample() {
+  const sheet = useBottomSheet();
+
+  return (
+    <>
+      <Button onPress={sheet.open}>Start flow</Button>
+      <BottomSheet
+        isVisible={sheet.isVisible}
+        onClose={sheet.close}
+        enableBackdropDismiss={false}
+        title="Required action"
+      >
+        <Text>The user must explicitly complete this step.</Text>
+        <Button onPress={sheet.close} style={{ marginTop: 16 }}>
+          Done
+        </Button>
+      </BottomSheet>
+    </>
+  );
+}
+```
+
+### Sheet with a form
+
+```tsx
+import { BottomSheet, useBottomSheet } from '@/components/ui/bottom-sheet';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+
+export default function FormSheetExample() {
+  const sheet = useBottomSheet();
+
+  return (
+    <>
+      <Button onPress={sheet.open}>Add item</Button>
+      <BottomSheet
+        isVisible={sheet.isVisible}
+        onClose={sheet.close}
+        title="New item"
+        snapPoints={[0.6]}
+      >
+        <Text>Name</Text>
+        {/* Add Input fields here — the sheet handles keyboard avoidance automatically */}
+        <Button onPress={sheet.close} style={{ marginTop: 16 }}>
+          Save
+        </Button>
+      </BottomSheet>
+    </>
+  );
+}
+```
+
+<Note>
+  The sheet wraps its children in a `ScrollView` with `keyboardShouldPersistTaps="handled"` and automatically shifts upward when the software keyboard appears, so you do not need to wrap form content in `KeyboardAvoidingView`.
+</Note>
+
+## Dependencies
+
+`BottomSheet` requires `react-native-gesture-handler` and `react-native-reanimated`. It also uses BNA UI's `Text`, `View` components and the `useColor` and `useKeyboardHeight` hooks.

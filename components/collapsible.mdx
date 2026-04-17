@@ -1,0 +1,176 @@
+---
+title: "Collapsible — simple show/hide content toggle"
+description: "A lightweight single-section show/hide toggle for BNA UI with a built-in chevron indicator, smooth animation, and no external state management required."
+---
+
+`Collapsible` is a minimal, self-contained component that shows and hides a block of content when its heading row is pressed. It manages its own open/closed state internally, so you do not need to wire up `useState`. A rotating chevron icon gives users a visual cue about the current state. When you need to toggle several independent sections without any coupling between them, `Collapsible` is a lighter alternative to `Accordion`.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add collapsible
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add collapsible
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add collapsible
+    ```
+
+    ```bash bun
+    bunx bna-ui add collapsible
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/collapsible.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Collapsible } from '@/components/ui/collapsible';
+```
+
+## Usage
+
+```tsx
+import { Collapsible } from '@/components/ui/collapsible';
+import { Text } from '@/components/ui/text';
+
+export default function Example() {
+  return (
+    <Collapsible title="Installation steps">
+      <Text>1. Run npx bna-ui add collapsible</Text>
+      <Text>2. Import the component.</Text>
+      <Text>3. Pass a title and your content as children.</Text>
+    </Collapsible>
+  );
+}
+```
+
+## Props
+
+<ParamField path="title" type="string" required>
+  The heading text rendered in the trigger row next to the chevron icon.
+</ParamField>
+
+<ParamField path="children" type="React.ReactNode" required>
+  Content revealed when the section is open. Rendered below and indented from the trigger row.
+</ParamField>
+
+## Examples
+
+### Multiple independent sections
+
+Each `Collapsible` manages its own state, so opening one does not affect others.
+
+```tsx
+import { Collapsible } from '@/components/ui/collapsible';
+import { Text } from '@/components/ui/text';
+import { View } from '@/components/ui/view';
+
+export default function IndependentSections() {
+  return (
+    <View style={{ gap: 8 }}>
+      <Collapsible title="Section one">
+        <Text>Content for the first section.</Text>
+      </Collapsible>
+
+      <Collapsible title="Section two">
+        <Text>Content for the second section.</Text>
+      </Collapsible>
+
+      <Collapsible title="Section three">
+        <Text>Content for the third section.</Text>
+      </Collapsible>
+    </View>
+  );
+}
+```
+
+### Nested collapsibles
+
+```tsx
+import { Collapsible } from '@/components/ui/collapsible';
+import { Text } from '@/components/ui/text';
+
+export default function NestedCollapsible() {
+  return (
+    <Collapsible title="Advanced options">
+      <Text>Some top-level content here.</Text>
+
+      <Collapsible title="Developer settings">
+        <Text>Deep-nested content.</Text>
+      </Collapsible>
+    </Collapsible>
+  );
+}
+```
+
+### With interactive content
+
+```tsx
+import { Collapsible } from '@/components/ui/collapsible';
+import { Text } from '@/components/ui/text';
+import { View } from '@/components/ui/view';
+
+export default function CollapsibleWithChecklist() {
+  return (
+    <Collapsible title="Filter by category">
+      <View style={{ gap: 8, paddingTop: 4 }}>
+        <Text>Design</Text>
+        <Text>Engineering</Text>
+        <Text>Product</Text>
+        {/* Replace Text with Checkbox components as needed */}
+      </View>
+    </Collapsible>
+  );
+}
+```
+
+### FAQ pattern
+
+```tsx
+import { Collapsible } from '@/components/ui/collapsible';
+import { Text } from '@/components/ui/text';
+import { View } from '@/components/ui/view';
+
+const faqs = [
+  {
+    question: 'Is BNA UI free?',
+    answer: 'Yes, it is open source under the MIT licence.',
+  },
+  {
+    question: 'Does it support Expo?',
+    answer: 'Yes. All components are compatible with managed and bare Expo workflows.',
+  },
+];
+
+export default function FAQ() {
+  return (
+    <View style={{ gap: 8 }}>
+      {faqs.map((faq) => (
+        <Collapsible key={faq.question} title={faq.question}>
+          <Text>{faq.answer}</Text>
+        </Collapsible>
+      ))}
+    </View>
+  );
+}
+```
+
+<Tip>
+  Use `Collapsible` for a single, self-contained show/hide section. When multiple sections need to be coordinated — for example, to ensure only one is open at a time — use `Accordion` instead.
+</Tip>
+
+## Dependencies
+
+`Collapsible` depends on `lucide-react-native` for the chevron icon and uses BNA UI's `Icon`, `Text`, and `View` components.

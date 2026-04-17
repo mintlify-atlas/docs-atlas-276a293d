@@ -1,0 +1,198 @@
+---
+title: "Separator — horizontal and vertical dividers"
+description: "A thin divider line for BNA UI that reads the active theme border color and supports both horizontal (full-width) and vertical (full-height) orientations."
+---
+
+`Separator` renders a single-pixel rule that inherits your theme's border color through the `useColor` hook. Use it to divide list items, form sections, card regions, or inline toolbar items. Switch between `horizontal` (full-width rule) and `vertical` (full-height rule) with one prop, and override thickness or color via `style`.
+
+## Installation
+
+<Steps>
+  <Step title="Add the component">
+    Run the following command in your project root:
+
+    <CodeGroup>
+
+    ```bash npm
+    npx bna-ui add separator
+    ```
+
+    ```bash yarn
+    yarn dlx bna-ui add separator
+    ```
+
+    ```bash pnpm
+    pnpm dlx bna-ui add separator
+    ```
+
+    ```bash bun
+    bunx bna-ui add separator
+    ```
+
+    </CodeGroup>
+
+    This copies `components/ui/separator.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { Separator } from '@/components/ui/separator';
+```
+
+## Usage
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+import { Separator } from '@/components/ui/separator';
+
+export function ProfileSection() {
+  return (
+    <View style={{ gap: 12 }}>
+      <Text variant="subtitle">Account</Text>
+      <Text>Email · name@example.com</Text>
+      <Separator />
+      <Text>Plan · Pro</Text>
+      <Separator />
+      <Text>Member since · Jan 2024</Text>
+    </View>
+  );
+}
+```
+
+## Props
+
+<ParamField path="orientation" type="'horizontal' | 'vertical'" default="horizontal">
+  `horizontal` renders a full-width 1px-tall rule. `vertical` renders a full-height 1px-wide rule. For vertical separators to fill their container, the parent must have a defined height or `flex: 1`.
+</ParamField>
+
+<ParamField path="style" type="StyleProp<ViewStyle>">
+  Style overrides merged after the computed separator style. Use this to change color via `backgroundColor`, adjust thickness via `height` (horizontal) or `width` (vertical), or add margin or opacity.
+</ParamField>
+
+## Examples
+
+<Tabs>
+  <Tab title="Horizontal">
+
+    ```tsx
+    import { View } from '@/components/ui/view';
+    import { Text } from '@/components/ui/text';
+    import { Separator } from '@/components/ui/separator';
+
+    export function HorizontalDemo() {
+      return (
+        <View style={{ gap: 12, padding: 16 }}>
+          <Text variant="subtitle">Section A</Text>
+          <Separator />
+          <Text variant="subtitle">Section B</Text>
+        </View>
+      );
+    }
+    ```
+
+  </Tab>
+  <Tab title="Vertical">
+
+    ```tsx
+    import { View } from '@/components/ui/view';
+    import { Text } from '@/components/ui/text';
+    import { Separator } from '@/components/ui/separator';
+
+    export function VerticalDemo() {
+      return (
+        <View style={{ flexDirection: 'row', alignItems: 'center', height: 32, gap: 12 }}>
+          <Text>Home</Text>
+          <Separator orientation="vertical" />
+          <Text>Settings</Text>
+          <Separator orientation="vertical" />
+          <Text>Profile</Text>
+        </View>
+      );
+    }
+    ```
+
+  </Tab>
+  <Tab title="Custom thickness">
+
+    ```tsx
+    import { Separator } from '@/components/ui/separator';
+
+    // 2px horizontal rule
+    <Separator style={{ height: 2 }} />
+
+    // 3px vertical rule
+    <Separator orientation="vertical" style={{ width: 3 }} />
+    ```
+
+  </Tab>
+  <Tab title="Custom color">
+
+    ```tsx
+    import { Separator } from '@/components/ui/separator';
+
+    // Accent-colored rule with reduced opacity
+    <Separator style={{ backgroundColor: '#3B82F6', opacity: 0.4 }} />
+    ```
+
+  </Tab>
+</Tabs>
+
+### Dividing list rows
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+import { Separator } from '@/components/ui/separator';
+
+const items = ['Notifications', 'Privacy', 'Appearance', 'Language'];
+
+export function SettingsList() {
+  return (
+    <View>
+      {items.map((item, index) => (
+        <View key={item}>
+          <Text style={{ paddingVertical: 14, paddingHorizontal: 16 }}>{item}</Text>
+          {index < items.length - 1 && (
+            <Separator style={{ marginHorizontal: 16 }} />
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+```
+
+### Toolbar with vertical separators
+
+```tsx
+import { View } from '@/components/ui/view';
+import { Text } from '@/components/ui/text';
+import { Separator } from '@/components/ui/separator';
+
+export function Toolbar() {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: 44,
+        paddingHorizontal: 8,
+        gap: 8,
+      }}
+    >
+      <Text variant="link">Bold</Text>
+      <Separator orientation="vertical" style={{ marginVertical: 8 }} />
+      <Text variant="link">Italic</Text>
+      <Separator orientation="vertical" style={{ marginVertical: 8 }} />
+      <Text variant="link">Underline</Text>
+    </View>
+  );
+}
+```
+
+## Dependencies
+
+`Separator` depends on BNA UI's `View` component and the `useColor` hook. Both are installed automatically when you run `npx bna-ui add separator`.

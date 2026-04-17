@@ -1,0 +1,156 @@
+---
+title: "ColorPicker — visual color selection wheel"
+description: "An HSV color picker with a saturation-brightness canvas, hue slider, and live preview for React Native. Includes a standalone ColorSwatch display component."
+---
+
+`ColorPicker` renders a circular `ColorSwatch` that, when tapped, opens a full-screen modal with an HSV colour selection canvas, a rainbow hue bar, and a live hex preview. Colour values are always returned as lowercase hex strings (e.g. `#ff6200`). The `ColorSwatch` component can also be used standalone to display a colour.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI">
+    ```bash
+    npx bna-ui add color-picker
+    ```
+  </Step>
+  <Step title="Dependencies installed automatically">
+    The CLI installs `expo-linear-gradient`, `react-native-gesture-handler`, `react-native-reanimated`, and `react-native-svg`, then copies `components/ui/color-picker.tsx` into your project.
+  </Step>
+</Steps>
+
+## Import
+
+```tsx
+import { ColorPicker, ColorSwatch } from '@/components/ui/color-picker';
+```
+
+## Basic usage
+
+```tsx
+import { useState } from 'react';
+import { ColorPicker } from '@/components/ui/color-picker';
+
+export default function Example() {
+  const [color, setColor] = useState('#ff0000');
+
+  return (
+    <ColorPicker
+      value={color}
+      onColorChange={setColor}
+      onColorSelect={(c) => console.log('Selected:', c)}
+    />
+  );
+}
+```
+
+## Swatch only
+
+Display a colour without opening a picker.
+
+```tsx
+import { ColorSwatch } from '@/components/ui/color-picker';
+
+<ColorSwatch color="#3b82f6" size={40} />
+```
+
+## Different swatch sizes
+
+```tsx
+<ColorPicker value={color} onColorChange={setColor} swatchSize={32} />
+<ColorPicker value={color} onColorChange={setColor} swatchSize={48} />
+<ColorPicker value={color} onColorChange={setColor} swatchSize={64} />
+```
+
+## Colour palette
+
+Compose multiple pickers for a palette editor.
+
+```tsx
+const [palette, setPalette] = useState(['#ff0000', '#00ff00', '#0000ff']);
+
+{palette.map((color, i) => (
+  <ColorPicker
+    key={i}
+    value={color}
+    onColorChange={(c) => {
+      const next = [...palette];
+      next[i] = c;
+      setPalette(next);
+    }}
+  />
+))}
+```
+
+## With label
+
+```tsx
+<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+  <ColorPicker value={color} onColorChange={setColor} />
+  <Text>Primary colour</Text>
+</View>
+```
+
+## Disabled state
+
+```tsx
+<ColorPicker value={color} onColorChange={setColor} disabled />
+```
+
+## Props
+
+### ColorPicker
+
+<ParamField path="value" type="string">
+  Controlled hex colour string (e.g. `'#ff6200'`). Defaults to `'#ff0000'`.
+</ParamField>
+
+<ParamField path="onColorChange" type="(color: string) => void">
+  Callback fired continuously as the user drags the picker canvas or hue bar. Receives a hex string.
+</ParamField>
+
+<ParamField path="onColorSelect" type="(color: string) => void">
+  Callback fired when the user taps **Done** in the modal. Receives the final hex string.
+</ParamField>
+
+<ParamField path="swatchSize" type="number">
+  Width and height of the circular swatch trigger in pixels. Defaults to the global `HEIGHT` token.
+</ParamField>
+
+<ParamField path="disabled" type="boolean">
+  Prevents the modal from opening when the swatch is tapped. Defaults to `false`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container.
+</ParamField>
+
+### ColorSwatch
+
+<ParamField path="color" type="string" required>
+  Background colour of the swatch (any valid CSS colour string).
+</ParamField>
+
+<ParamField path="size" type="number">
+  Width and height in pixels. Defaults to `32`.
+</ParamField>
+
+<ParamField path="onPress" type="() => void">
+  Optional press handler. When provided, `activeOpacity` is applied on press.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the swatch.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `expo-linear-gradient` | Saturation and brightness gradient layers |
+| `react-native-gesture-handler` | Pan gestures on the canvas and hue bar |
+| `react-native-reanimated` | Animated knob positions |
+| `react-native-svg` | Hue rainbow bar rendering |
+
+<Warning>
+  `react-native-gesture-handler` requires `GestureHandlerRootView` to wrap your app's root component. See the [Gesture Handler docs](https://docs.swmansion.com/react-native-gesture-handler/docs/installation) for setup instructions.
+</Warning>

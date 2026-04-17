@@ -1,0 +1,230 @@
+---
+title: "AudioWaveform — visualize audio amplitude data"
+description: "A customizable bar-graph waveform for Expo apps that displays audio amplitude, tracks playback progress, and supports optional touch-based seek control."
+---
+
+`AudioWaveform` renders a row of animated bars whose heights represent audio amplitude values. It supports three distinct modes: a static visualization from a pre-computed amplitude array, a live recording visualization where bars update in real time as new metering data arrives, and an interactive playback visualization where a progress cursor moves across the bars and the user can tap or drag to seek. All bar dimensions, colors, and animation behavior are configurable via props.
+
+## Installation
+
+<Steps>
+  <Step title="Run the CLI command">
+    ```bash
+    npx bna-ui add audio-waveform
+    ```
+  </Step>
+  <Step title="Import the component">
+    ```tsx
+    import { AudioWaveform } from '@/components/ui/audio-waveform';
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+```tsx
+import { AudioWaveform } from '@/components/ui/audio-waveform';
+
+export default function Example() {
+  return <AudioWaveform />;
+}
+```
+
+When no `data` prop is provided, the component generates a randomised sample waveform to use as a placeholder.
+
+## With amplitude data
+
+Pass a `data` array of normalised amplitude values between `0` and `1`. Typical sources include the metering data from `expo-audio` or a pre-analysed audio file.
+
+```tsx
+const amplitudes = [0.2, 0.5, 0.8, 0.6, 0.3, 0.9, 0.4, 0.7, 0.2, 0.5];
+
+<AudioWaveform data={amplitudes} />
+```
+
+## Playback progress
+
+Show a vertical progress cursor and colour bars differently based on whether they fall before or after the cursor.
+
+```tsx
+<AudioWaveform
+  data={waveformData}
+  isPlaying={isPlaying}
+  progress={progressPercentage}  // 0–100
+  showProgress
+  animated
+/>
+```
+
+## Interactive seeking
+
+Enable touch-based seeking by setting `interactive`. Wrap in a `GestureHandlerRootView` if one is not already present in the tree.
+
+```tsx
+<AudioWaveform
+  data={waveformData}
+  isPlaying={isPlaying}
+  progress={progressPercentage}
+  showProgress
+  interactive
+  onSeek={(position) => {
+    // position is a value between 0 and 100
+    seekTo((position / 100) * duration);
+  }}
+  onSeekStart={() => setIsSeeking(true)}
+  onSeekEnd={() => setIsSeeking(false)}
+/>
+```
+
+## Real-time recording visualization
+
+Update `data` on every metering tick to show live input levels. Disable `animated` and `showProgress` so bars snap to each new value immediately.
+
+```tsx
+const [waveformData, setWaveformData] = useState<number[]>(
+  Array.from({ length: 30 }, () => 0.2)
+);
+
+// In your recording metering loop:
+setWaveformData((prev) => [...prev.slice(1), newLevel]);
+
+<AudioWaveform
+  data={waveformData}
+  isPlaying={false}
+  progress={0}
+  animated={false}
+  showProgress={false}
+  height={60}
+  barCount={30}
+  barWidth={4}
+  barGap={2}
+  activeColor={redColor}
+/>
+```
+
+## Custom styling
+
+<Tabs>
+  <Tab title="Compact">
+    ```tsx
+    <AudioWaveform
+      height={32}
+      barCount={40}
+      barWidth={2}
+      barGap={1}
+    />
+    ```
+  </Tab>
+  <Tab title="Tall">
+    ```tsx
+    <AudioWaveform
+      height={120}
+      barCount={60}
+      barWidth={4}
+      barGap={2}
+    />
+    ```
+  </Tab>
+  <Tab title="Custom colors">
+    ```tsx
+    <AudioWaveform
+      activeColor="#6366f1"
+      inactiveColor="#e2e8f0"
+      showProgress
+      progress={40}
+    />
+    ```
+  </Tab>
+</Tabs>
+
+## Using with AudioPlayer output
+
+`AudioPlayer` already embeds `AudioWaveform` internally. Use this component directly when you need a standalone waveform — for example inside a chat bubble or a custom player layout.
+
+```tsx
+import { AudioWaveform } from '@/components/ui/audio-waveform';
+
+// Amplitude array from your pre-analysis step
+<AudioWaveform
+  data={track.amplitudes}
+  isPlaying={player.playing}
+  progress={(player.position / player.duration) * 100}
+  showProgress
+  interactive
+  onSeek={(pct) => player.seekTo((pct / 100) * player.duration)}
+  height={48}
+/>
+```
+
+## Props
+
+<ParamField path="data" type="number[]">
+  Array of normalised amplitude values in the range `0`–`1`. The array length should match `barCount` for best results. When omitted, a sample waveform is generated automatically.
+</ParamField>
+
+<ParamField path="isPlaying" type="boolean">
+  When `true` and `animated` is `true` and `showProgress` is `false`, bars animate with a subtle live oscillation effect. Defaults to `false`.
+</ParamField>
+
+<ParamField path="progress" type="number">
+  Current playback position as a percentage (`0`–`100`). Used to position the progress cursor and determine which bars are active when `showProgress` is `true`. Defaults to `0`.
+</ParamField>
+
+<ParamField path="showProgress" type="boolean">
+  Render a vertical progress line and colour bars to indicate the played portion. Defaults to `false`.
+</ParamField>
+
+<ParamField path="interactive" type="boolean">
+  Enable pan gesture seeking. Requires `onSeek` to be provided. Defaults to `false`.
+</ParamField>
+
+<ParamField path="onSeek" type="(position: number) => void">
+  Called during a pan gesture with the new seek position as a percentage (`0`–`100`).
+</ParamField>
+
+<ParamField path="onSeekStart" type="() => void">
+  Called when a seek gesture begins. Use it to pause the position polling interval.
+</ParamField>
+
+<ParamField path="onSeekEnd" type="() => void">
+  Called when a seek gesture ends. Use it to resume the position polling interval.
+</ParamField>
+
+<ParamField path="height" type="number">
+  Height of the waveform container in points. Defaults to `60`.
+</ParamField>
+
+<ParamField path="barCount" type="number">
+  Total number of bars to render. Should match the length of `data` when provided. Defaults to `50`.
+</ParamField>
+
+<ParamField path="barWidth" type="number">
+  Width of each individual bar in points. Defaults to `3`.
+</ParamField>
+
+<ParamField path="barGap" type="number">
+  Gap between consecutive bars in points. Defaults to `2`.
+</ParamField>
+
+<ParamField path="activeColor" type="string">
+  Color of bars at or before the current progress position. Falls back to the theme's `destructive` color.
+</ParamField>
+
+<ParamField path="inactiveColor" type="string">
+  Color of bars after the current progress position. Falls back to the theme's `textMuted` color.
+</ParamField>
+
+<ParamField path="animated" type="boolean">
+  Animate bar height transitions when `data` changes. Defaults to `true`.
+</ParamField>
+
+<ParamField path="style" type="ViewStyle">
+  Additional styles applied to the outer container view.
+</ParamField>
+
+## Dependencies
+
+| Package | Purpose |
+|---|---|
+| `react-native-gesture-handler` | Pan gesture for interactive seeking |
+| `react-native-reanimated` | Per-bar height animations |
